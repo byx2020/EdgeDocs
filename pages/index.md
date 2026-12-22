@@ -33,7 +33,7 @@ features:
     details: EdgeCloud（EC）群机器人的信息介绍、指令概览、更新日志与 QQ Bot 搭建导航。
   - icon: i-ri-palette-line
     title: 主题文档
-    details: Astro Theme Pure 主题的安装、配置、内容创作、部署、组件与自定义文档。
+    details: Valaxy Theme Pure 主题的安装、配置、页面布局、Markdown 阅读、搜索、评论、SEO 与开发发布文档。
   - icon: i-ri-book-open-line
     title: 自修室文档
     details: 图书馆自修室的各群状态、通用群规、周年致辞、公告与组织管理文档。
@@ -53,10 +53,10 @@ features:
 
 ### [主题文档](/pure/)
 
-- [快速开始](/pure/setup/getting-started)
-- [配置](/pure/setup/configuration)
-- [用户组件](/pure/integrations/components)
-- [更新主题](/pure/advanced/update)
+- [快速开始](/pure/guide/getting-started)
+- [主题配置](/pure/guide/configuration)
+- [搜索（Fuse）](/pure/guide/search)
+- [评论（Waline）](/pure/guide/comments)
 
 ### [自修室文档](/zxs/)
 

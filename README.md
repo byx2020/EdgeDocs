@@ -9,11 +9,11 @@
 | 分区 | 入口 | 内容 |
 | --- | --- | --- |
 | EdgeCloud 文档 | `/ec` | EC 信息介绍、指令概览、更新日志、QQ Bot 搭建导航 |
-| 主题文档 | `/pure` | Astro Theme Pure 主题文档（设置、集成、高级） |
+| 主题文档 | `/pure` | Valaxy Theme Pure 主题文档（快速开始、主题配置、页面与布局、Markdown、搜索、评论、SEO、开发发布） |
 | 自修室文档 | `/zxs` | 各群状态、通用群规、周年致辞、群公告、组织简介与管理要求 |
 | QQ 相关文档 | `/qq` | QQ 相关链接汇总、群被封申诉教程、群名片颜色代码 |
 
-四套文档均由旧 `Astro-Theme-Pure` 仓库的 `src/content/docs*` 迁移而来，路径保持原目录层级并加上分区前缀（例如 `/ec/intro/help`、`/pure/advanced/update`、`/zxs/intro/group`、`/qq/log/ban`）。
+EdgeCloud、自修室与 QQ 文档均由旧 `Astro-Theme-Pure` 仓库的 `src/content/docs*` 迁移而来，路径保持原目录层级并加上分区前缀（例如 `/ec/intro/help`、`/zxs/intro/group`、`/qq/log/ban`）；主题文档 `/pure/` 按 [Valaxy-Theme-Pure](https://github.com/byx2020/Valaxy-Theme-Pure) 仓库重新编写，使用 `/pure/guide/*` 路径。
 
 - 顶部导航提供四个分区入口，侧边栏按路径前缀（`/ec`、`/pure`、`/zxs`、`/qq`）分别渲染。
 - 站点主色统一为紫色 `#9200D1`（`valaxy.config.ts` 的 `themeConfig.colors.primary`，与主站保持一致）。

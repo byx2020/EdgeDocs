@@ -47,34 +47,34 @@ export default defineValaxyConfig<PressTheme.Config>({
       ],
       '/pure': [
         {
-          text: '设置',
+          text: '开始',
           items: [
-            { text: '快速开始', link: '/pure/setup/getting-started' },
-            { text: '创作内容', link: '/pure/setup/content' },
-            { text: '部署', link: '/pure/setup/deployment' },
-            { text: '配置', link: '/pure/setup/configuration' },
+            { text: '快速开始', link: '/pure/guide/getting-started' },
+          ],
+        },
+        {
+          text: '指南',
+          items: [
+            { text: '主题配置', link: '/pure/guide/configuration' },
+            { text: '页面与布局', link: '/pure/guide/layouts' },
+            { text: '文章 Frontmatter', link: '/pure/guide/frontmatter' },
+            { text: 'Markdown 与阅读体验', link: '/pure/guide/markdown' },
+            { text: '国际化与本地化', link: '/pure/guide/i18n' },
           ],
         },
         {
           text: '集成',
           items: [
-            { text: '用户组件', link: '/pure/integrations/components' },
-            { text: '高级组件', link: '/pure/integrations/advanced' },
-            { text: '评论系统', link: '/pure/integrations/comment' },
-            { text: '友链', link: '/pure/integrations/links' },
-            { text: 'Shiki Code', link: '/pure/integrations/code' },
-            { text: 'UnoCSS & 样式', link: '/pure/integrations/unocss' },
-            { text: '其他集成', link: '/pure/integrations/others' },
+            { text: 'SEO 与分享', link: '/pure/guide/seo' },
+            { text: '搜索（Fuse）', link: '/pure/guide/search' },
+            { text: '评论（Waline）', link: '/pure/guide/comments' },
           ],
         },
         {
-          text: '高级',
+          text: '开发',
           items: [
-            { text: '更新主题', link: '/pure/advanced/update' },
-            { text: '自定义主题', link: '/pure/advanced/customize' },
-            { text: '优化你的网站', link: '/pure/advanced/optimize' },
-            { text: '常见问题', link: '/pure/advanced/faq' },
-            { text: '致谢', link: '/pure/advanced/thanks' },
+            { text: '开发与发布', link: '/pure/guide/development' },
+            { text: '兼容性与常见问题', link: '/pure/guide/faq' },
           ],
         },
       ],

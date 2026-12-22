@@ -1,0 +1,112 @@
+---
+title: 'Markdown 与阅读体验'
+description: '阅读时长、目录抽屉、外链箭头、长代码块折叠、旧站排版细节与交互式 Vue 演示。'
+---
+
+## 阅读时长
+
+主题通过 Valaxy 的 `statistics` 钩子（`theme/node/statistics.ts`）按旧站 Astro Pure 口径计算阅读时长：去除 Markdown 语法后，CJK 字符按字计数，其余文本按空白分词计数，以 **200 词/分钟** 向上取整。
+
+在站点 `site.config.ts` 中启用：
+
+```ts
+export default defineSiteConfig({
+  statistics: {
+    enable: true,
+  },
+})
+```
+
+- 文章 frontmatter 显式写了 `readingTime` / `wordCount` 时优先保留。
+- 站点 `statistics.readTime.speed` 对主题页面不再生效。
+- 阅读时长显示在文章元信息中（`X min`）。
+
+## 右侧目录与移动端抽屉
+
+- 桌面端（`>= 768px`）文章页右侧显示粘性目录，随滚动高亮当前标题；目录通过 Valaxy 核心 `useOutline()` 生成，会自动按当前 CSS i18n 语言过滤其他语言容器内的标题。
+- 移动端（`< 768px`）在文章页与使用 `ValaxyMain` 的自定义页面中，滚动超过 `300px` 后显示右下角目录按钮，点击打开右侧抽屉。
+- 抽屉支持遮罩点击关闭、`Esc` 关闭、关闭按钮、点击目录项后关闭并平滑滚动、打开时锁定页面滚动、路由切换与窗口放大到桌面断点时自动关闭。
+
+自定义 `.vue` 页面可复用 `PureTOCDrawer`：
+
+```vue
+<script setup lang="ts">
+import { useOutline } from 'valaxy'
+
+const { headers } = useOutline()
+</script>
+
+<template>
+  <PureTOCDrawer :enabled="headers.length > 0">
+    <template #default="{ close }">
+      <ul class="doc-toc-list">
+        <li v-for="item in headers" :key="item.link">
+          <a :href="item.link" @click="close">{{ item.title }}</a>
+        </li>
+      </ul>
+    </template>
+  </PureTOCDrawer>
+</template>
+```
+
+> `useOutline()` 返回 `{ headers }`，每一项包含 `title`、`link`、`level` 以及可选的 `children`；`PureTOCDrawer` 的默认插槽也会透传 `{ close, headers }`。
+
+## 外链箭头
+
+在站点 `valaxy.config.ts` 为正文外链追加类名：
+
+```ts
+export default defineValaxyConfig({
+  markdown: {
+    externalLinks: { class: 'pure-external-link' },
+  },
+})
+```
+
+主题 `theme/styles/markdown.scss` 会为匹配的外链输出不可选中的 `↗` 标记。
+
+## 长代码块折叠
+
+在 `site.config.ts` 设置 `codeHeightLimit`（px）启用 Valaxy 内置的 `useCollapseCode`：
+
+```ts
+export default defineSiteConfig({
+  // 约 15 行代码的高度；主题折叠高度对齐旧站 15rem
+  codeHeightLimit: 384,
+})
+```
+
+超过阈值的长代码块会添加 `.folded` 并显示展开按钮，点击后完整展开；短代码块不受影响。
+
+## 旧站风格排版细节
+
+主题在 Valaxy 原生 Markdown 渲染基础上对齐旧站 `www.byx2020.com`：
+
+- 图片无阴影；引用块 2px 边框 + 圆角 + 底部投影 + 大引号装饰。
+- 表格 2px 网格边框，无表头底色与行 hover。
+- 行内代码 `pre-wrap` 换行，内边距与圆角对齐旧站。
+- 列表标记淡化；标题 `scroll-margin-top: 6rem` 且无下边框。
+- 外链 `↗` 与长代码块折叠样式。
+- 文章页返回按钮采用透明背景与低对比度文字，悬停时才显示浅色胶囊背景。
+
+## 交互式 Vue 演示（Valaxy 1.7.0+）
+
+站点在 `components/` 中放置 Vue 组件（如 `DemoCounter.vue`）后，可在 Markdown 中用 `demo` 代码块嵌入完整源码预览、重置与源码折叠：
+
+````md
+```demo
+DemoCounter
+```
+````
+
+Valaxy 会生成 `ValaxyDemo` 容器（`.va-demo`）；主题按 Pure 的卡片、边框与主题色变量补充了容器外观，亮/暗色自动适配。
+
+- `demo` 代码块内容不会进入摘要、Feed 与搜索索引。
+- 组件名需为已注册的 PascalCase 名称。
+
+## 其他能力
+
+- 代码高亮：Valaxy 原生 Shiki 双主题。
+- 数学公式：Valaxy 原生 KaTeX。
+- 图片预览：Valaxy 原生 medium-zoom（在 `site.config.ts` 配置 `mediumZoom`）。
+- 代码复制：Valaxy 原生。

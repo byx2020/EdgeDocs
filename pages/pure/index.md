@@ -1,36 +1,60 @@
 ---
-title: '主题文档'
-description: 'Astro Theme Pure 主题文档，包含快速开始、配置、内容创作、部署、组件与自定义等说明。'
+title: 'Valaxy Theme Pure 文档'
+description: 'Valaxy Theme Pure 主题文档：安装、配置、页面布局、Markdown 阅读体验、搜索、评论、SEO 与开发发布。'
 comment: false
 ---
 
-## Astro Theme Pure 文档
+## 简介
 
-### 设置
+**Valaxy Theme Pure** 是面向 [Valaxy](https://valaxy.site) 的 Pure 风格主题，复刻 [astro-theme-pure](https://github.com/cworld1/astro-theme-pure) 与旧站 [www.byx2020.com](https://www.byx2020.com/) 的视觉与阅读体验：紫色主题色、系统字体栈、极简单栏 + 文章右侧目录、移动端目录抽屉、旧站风格的 Markdown 排版与阅读时长。
 
-- [快速开始](/pure/setup/getting-started)
-- [创作内容](/pure/setup/content)
-- [部署](/pure/setup/deployment)
-- [配置](/pure/setup/configuration)
+- 当前主题版本：`valaxy-theme-pure@0.1.7`
+- 当前开发基线：Valaxy `1.7.1`（peer 依赖 `>=1.0.0-rc.11 <2`）
+- 仓库地址：[byx2020/Valaxy-Theme-Pure](https://github.com/byx2020/Valaxy-Theme-Pure)
+- 在线预览：[valaxy.byx2020.com](https://valaxy.byx2020.com/)
+
+::: tip 站点与主题的分工
+站点身份、导航、首页内容（`themeConfig.home`）、文章和自定义页面放在使用方站点仓库；主题只负责布局、组件、样式、SEO 补充与渲染逻辑，保持可复用。
+:::
+
+## 文档导航
+
+### 开始
+
+- [快速开始](/pure/guide/getting-started)：安装主题、最小配置与本地运行。
+
+### 指南
+
+- [主题配置](/pure/guide/configuration)：`ThemeConfig` 全量字段、首页内容与社交图标。
+- [页面与布局](/pure/guide/layouts)：主题提供的路由、布局、自定义页面标题与 SSG 路由注入。
+- [文章 Frontmatter](/pure/guide/frontmatter)：`heroImage`、`language`、`hideOnPageTypes` 等扩展字段。
+- [Markdown 与阅读体验](/pure/guide/markdown)：阅读时长、目录抽屉、外链箭头、长代码折叠与 `demo` 代码块。
+- [国际化与本地化](/pure/guide/i18n)：CSS i18n、本地化标题与语言校验。
 
 ### 集成
 
-- [用户组件](/pure/integrations/components)
-- [高级组件](/pure/integrations/advanced)
-- [评论系统](/pure/integrations/comment)
-- [友链](/pure/integrations/links)
-- [Shiki Code](/pure/integrations/code)
-- [UnoCSS & 样式](/pure/integrations/unocss)
-- [其他集成](/pure/integrations/others)
+- [SEO 与分享](/pure/guide/seo)：页面标题、分享图回退链路与主题色元数据。
+- [搜索（Fuse）](/pure/guide/search)：索引配置、构建行为与键盘检索。
+- [评论（Waline）](/pure/guide/comments)：懒加载评论、path 规则与关闭方式。
 
-### 高级
+### 开发
 
-- [更新主题](/pure/advanced/update)
-- [自定义主题](/pure/advanced/customize)
-- [优化你的网站](/pure/advanced/optimize)
-- [常见问题](/pure/advanced/faq)
-- [致谢](/pure/advanced/thanks)
+- [开发与发布](/pure/guide/development)：仓库结构、检查命令、打包与 npm 发布流程。
+- [兼容性与常见问题](/pure/guide/faq)：版本基线、已知限制与常见问题排查。
 
-## 反馈
+## 特性一览
 
-如果遇到任何问题，可以查看 [Astro Theme Pure Issues](https://github.com/cworld1/astro-theme-pure/issues) 获取社区支持。
+- **页面**：首页（`themeConfig.home` 配置驱动）、文章列表与分页、按年归档、标签云与标签文章、Fuse 全文搜索、404、关于/友链/条款页面模式。
+- **文章**：`heroImage` 封面、日期/更新日期/阅读时长/语言/标签元信息、右侧粘性目录、移动端目录抽屉、版权框（复制链接/二维码/微博/X/Bluesky）、上下篇与 Waline 评论。
+- **Markdown**：Valaxy 原生 Shiki 双主题、KaTeX、代码复制、medium-zoom、交互式 Vue 演示容器（`demo` 代码块），叠加旧站风格引用块、2px 网格表格、行内代码换行、图片无阴影、外链 `↗`、长代码块折叠。
+- **视觉细节**：首页社交图标支持内置自绘 `custom:*` 图标与 `scale` 视觉高度归一；文章页返回按钮弱化背景；页脚显示「基于 Valaxy & Pure 构建」。
+- **国际化**：CSS i18n（`::: zh-CN` / `::: en`）、目录按语言过滤、`useLocaleTitle` 解析本地化标题。
+- **SEO 与分享**：沿用 Valaxy 核心 title / description / canonical / Open Graph / Twitter Card，补充 `.vue` 页面标题、`heroImage` 分享图映射与 `theme-color`。
+
+## 相关链接
+
+- [Valaxy 框架文档](https://valaxy.site)
+- [主题仓库](https://github.com/byx2020/Valaxy-Theme-Pure)
+- [主题 npm 包](https://www.npmjs.com/package/valaxy-theme-pure)
+- [问题反馈](https://github.com/byx2020/Valaxy-Theme-Pure/issues)
+- [EdgeCloud 文档](/ec/) · [自修室文档](/zxs/) · [QQ 相关文档](/qq/)
