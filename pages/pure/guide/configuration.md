@@ -37,7 +37,7 @@ export default defineValaxyConfig<ThemeConfig>({
 | --- | --- | --- |
 | `colors.primary` | `string` | 主题主色，默认 `#9200D1`；同时用于链接、高亮、`theme-color` 元数据与部分组件强调色 |
 | `nav` | `{ text, link, icon? }[]` | 顶部导航项；`icon` 为可选 Iconify 类名（会加入 UnoCSS safelist） |
-| `footer.since` | `number` | 页脚版权起始年份，缺省为当前年份 |
+| `footer.since` | `number` | 页脚版权起始年份，默认 `2020` |
 | `footer.powered` | `boolean` | 是否显示页脚框架与主题署名，默认 `true`，文案为「基于 Valaxy & Pure 构建」 |
 | `footer.social` | `{ name, link, icon }[]` | 页脚社交链接（Iconify 类名） |
 | `footer.beian` | `{ enable, icp }` | ICP 备案信息，`enable: true` 时显示 |
@@ -128,7 +128,7 @@ interface PureHomeSocial {
 | Steam | `custom:steam` | `0.9529` |
 | QQ 群 | `custom:qq-group` | `1` |
 
-以上 `scale` 系数以旧站 `www.byx2020.com` 的社交图标视觉高度为基准。`custom:xiaohongshu` 使用裁切后的宽字标 `viewBox`（`1.68 6.88 20.64 10.24`），高度固定为 `1.5rem`、宽度按原比例自动撑开；其余内置图标使用方形画布。
+以上 `scale` 系数以旧站 `astro.byx2020.com` 的社交图标视觉高度为基准。`custom:xiaohongshu` 使用裁切后的宽字标 `viewBox`（`1.68 6.88 20.64 10.24`），高度固定为 `1.5rem`、宽度按原比例自动撑开；其余内置图标使用方形画布。
 
 ```ts
 home: {

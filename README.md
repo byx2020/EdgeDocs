@@ -13,7 +13,7 @@
 | 自修室文档 | `/zxs` | 各群状态、通用群规、周年致辞、群公告、组织简介与管理要求 |
 | QQ 相关文档 | `/qq` | QQ 相关链接汇总、群被封申诉教程、群名片颜色代码 |
 
-EdgeCloud、自修室与 QQ 文档均由旧 `Astro-Theme-Pure` 仓库的 `src/content/docs*` 迁移而来，路径保持原目录层级并加上分区前缀（例如 `/ec/intro/help`、`/zxs/intro/group`、`/qq/log/ban`）；主题文档 `/pure/` 按 [Valaxy-Theme-Pure](https://github.com/byx2020/Valaxy-Theme-Pure) 仓库重新编写，使用 `/pure/guide/*` 路径。
+EdgeCloud、自修室与 QQ 文档均由旧 `Astro-Theme-Pure` 仓库的 `src/content/docs*` 迁移而来，路径保持原目录层级并加上分区前缀（例如 `/ec/intro/help`、`/zxs/intro/group`、`/qq/log/ban`）；主题文档 `/pure/` 是 [Valaxy-Theme-Pure](https://github.com/byx2020/Valaxy-Theme-Pure) 的正式文档（主题仓库与 npm 包 README 的文档链接统一指向 <https://docs.byx2020.com/pure/>），按主题当前实现维护，使用 `/pure/guide/*` 路径。
 
 - 顶部导航提供四个分区入口，侧边栏按路径前缀（`/ec`、`/pure`、`/zxs`、`/qq`）分别渲染。
 - 站点主色统一为紫色 `#9200D1`（`valaxy.config.ts` 的 `themeConfig.colors.primary`，与主站保持一致）。

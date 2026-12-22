@@ -6,12 +6,12 @@ comment: false
 
 ## 简介
 
-**Valaxy Theme Pure** 是面向 [Valaxy](https://valaxy.site) 的 Pure 风格主题，复刻 [astro-theme-pure](https://github.com/cworld1/astro-theme-pure) 与旧站 [www.byx2020.com](https://www.byx2020.com/) 的视觉与阅读体验：紫色主题色、系统字体栈、极简单栏 + 文章右侧目录、移动端目录抽屉、旧站风格的 Markdown 排版与阅读时长。
+**Valaxy Theme Pure** 是面向 [Valaxy](https://valaxy.site) 的 Pure 风格主题，视觉与阅读体验参考 [astro-theme-pure](https://github.com/cworld1/astro-theme-pure) 与旧站 [astro.byx2020.com](https://astro.byx2020.com/)：紫色主题色、系统字体栈、极简单栏 + 文章右侧目录、移动端目录抽屉、旧站风格的 Markdown 排版与阅读时长；当前新站 [www.byx2020.com](https://www.byx2020.com/) 即基于本主题构建。
 
-- 当前主题版本：`valaxy-theme-pure@0.1.7`
+- 当前主题版本：`valaxy-theme-pure@0.1.9`
 - 当前开发基线：Valaxy `1.7.1`（peer 依赖 `>=1.0.0-rc.11 <2`）
 - 仓库地址：[byx2020/Valaxy-Theme-Pure](https://github.com/byx2020/Valaxy-Theme-Pure)
-- 在线预览：[valaxy.byx2020.com](https://valaxy.byx2020.com/)
+- 线上示例：[www.byx2020.com](https://www.byx2020.com/)
 
 ::: tip 站点与主题的分工
 站点身份、导航、首页内容（`themeConfig.home`）、文章和自定义页面放在使用方站点仓库；主题只负责布局、组件、样式、SEO 补充与渲染逻辑，保持可复用。
@@ -47,7 +47,7 @@ comment: false
 - **页面**：首页（`themeConfig.home` 配置驱动）、文章列表与分页、按年归档、标签云与标签文章、Fuse 全文搜索、404、关于/友链/条款页面模式。
 - **文章**：`heroImage` 封面、日期/更新日期/阅读时长/语言/标签元信息、右侧粘性目录、移动端目录抽屉、版权框（复制链接/二维码/微博/X/Bluesky）、上下篇与 Waline 评论。
 - **Markdown**：Valaxy 原生 Shiki 双主题、KaTeX、代码复制、medium-zoom、交互式 Vue 演示容器（`demo` 代码块），叠加旧站风格引用块、2px 网格表格、行内代码换行、图片无阴影、外链 `↗`、长代码块折叠。
-- **视觉细节**：首页社交图标支持内置自绘 `custom:*` 图标与 `scale` 视觉高度归一；文章页返回按钮弱化背景；页脚显示「基于 Valaxy & Pure 构建」。
+- **视觉细节**：首页社交图标支持内置自绘 `custom:*` 图标与 `scale` 视觉高度归一；首页与文章页按钮统一为可见边框与悬停反馈；日期统一为 `YYYY/MM/DD` 与「发布于 / 更新于」文案；页脚显示「基于 Valaxy & Pure 构建」。
 - **国际化**：CSS i18n（`::: zh-CN` / `::: en`）、目录按语言过滤、`useLocaleTitle` 解析本地化标题。
 - **SEO 与分享**：沿用 Valaxy 核心 title / description / canonical / Open Graph / Twitter Card，补充 `.vue` 页面标题、`heroImage` 分享图映射与 `theme-color`。
 

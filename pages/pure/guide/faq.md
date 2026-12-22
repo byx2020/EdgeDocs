@@ -9,7 +9,7 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 - **日期与时区**：Valaxy 1.7.1 起 Feeds 与 LLMS 对无时区日期按站点 `timezone` 解析并按站点日历日输出；Pure 主题的日期展示沿用站点 `timezone`，未配置时回退 `Asia/Shanghai`。
 - **图片**：主题暂未做响应式尺寸/WebP 优化（沿用站点源文件），Valaxy 无 `astro:assets`。
 - **目录与抽屉**：目录高亮与移动端抽屉依赖 `useOutline()` 与客户端挂载后生成；SSR HTML 先输出正文与标题，客户端接管后补齐目录交互。
-- **文档站**：主题文档由 [EdgeDocs](https://docs.byx2020.com/pure/) 维护，主题仓库内 `docs/` 仅作为 Press 预览占位，不随主题发布。
+- **文档站**：主题文档统一在 [docs.byx2020.com/pure/](https://docs.byx2020.com/pure/) 维护，源码位于 [EdgeDocs](https://github.com/byx2020/EdgeDocs) 仓库；主题仓库不再内置文档站。
 
 ## 常见问题
 
@@ -56,7 +56,7 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 
 ### 文章页返回按钮样式不合适？
 
-主题默认使用透明背景与低对比度文字的弱化样式，悬停时显示浅色胶囊背景。如需站点级调整，可在站点 `styles/index.scss` 中覆盖 `.pure-back-btn` 的背景色、边框与颜色。
+主题默认使用可见边框、浅色背景与悬停反馈的按钮样式（与首页「更多」按钮一致）。如需站点级调整，可在站点 `styles/index.scss` 中覆盖 `.pure-back-btn` 的背景色、边框与颜色。
 
 ### 主题升级后如何验证？
 

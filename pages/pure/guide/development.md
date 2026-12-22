@@ -8,13 +8,13 @@ description: 'Valaxy Theme Pure 仓库结构、开发检查命令、打包与 np
 ```text
 theme/    可发布主题包（npm: valaxy-theme-pure）
 demo/     本地开发预览站点（以 workspace 方式消费主题）
-docs/     Press 文档预览站点（占位素材，不随主题发布）
-scripts/  初始化脚本
+scripts/  主题初始化脚本
 tests/    单元测试
 ```
 
 - `theme/` 是实际发布的主题包，包含 `components/`、`composables/`、`layouts/`、`pages/`、`styles/`、`node/`、`utils/`、`types/` 与 `valaxy.config.ts`。
 - `demo/` 以 workspace 方式直接消费主题源码，修改主题后可立即预览。
+- 正式主题文档维护在 [docs.byx2020.com/pure/](https://docs.byx2020.com/pure/)，源码位于 [EdgeDocs](https://github.com/byx2020/EdgeDocs) 仓库；主题仓库不再内置文档站。
 - 使用 Vue 3 `<script setup lang="ts">`，遵循 Valaxy 的 `ValaxyMain` → `ValaxyMd` 渲染契约与布局流；不要修改 Valaxy 核心。
 - 主题保持可复用：站点身份、导航、首页内容与自定义页面放在使用方站点仓库。
 - 仓库提交信息统一使用简体中文。
@@ -27,7 +27,7 @@ pnpm dev                 # 启动 demo 开发服务器
 pnpm lint                # ESLint（含 Vue、YAML 与 Markdown 格式检查）
 pnpm test                # 单元测试
 pnpm typecheck           # vue-tsc --noEmit --skipLibCheck
-pnpm build               # 构建 demo 与 docs
+pnpm build               # 构建 demo（SSG）
 pnpm pack:theme          # 输出 artifacts/valaxy-theme-pure-<version>.tgz
 ```
 
@@ -36,14 +36,13 @@ pnpm pack:theme          # 输出 artifacts/valaxy-theme-pure-<version>.tgz
 ```bash
 pnpm --dir demo exec valaxy check --changed --vue --json
 pnpm --dir demo exec valaxy build --ssg --output dist-verify-<n>
-pnpm --dir docs exec valaxy build --ssg --output dist-verify-<n>
 ```
 
-> Valaxy 1.7.0 已消除 1.6.x 的两条上游 `TS2578` 类型噪声，仓库不再维护自定义类型检查过滤脚本。`docs/` 占位站使用 Press，其可选评论组件/深层类型导入会在根 `vue-tsc` 中产生上游 `TS2307`，因此根 `tsconfig.json` 排除 `docs/**`，由 `docs` 的独立 SSG 构建验证。
+> Valaxy 1.7.0 已消除 1.6.x 的两条上游 `TS2578` 类型噪声，仓库不再维护自定义类型检查过滤脚本；`pnpm typecheck` 覆盖 `theme/` 与 `demo/`。主题文档统一在 [docs.byx2020.com/pure/](https://docs.byx2020.com/pure/) 维护，仓库不再包含 `docs/` 工作区。
 
 ## 发版流程
 
-1. 修改 `theme/package.json` 的版本号（当前 `0.1.7`）。
+1. 修改 `theme/package.json` 的版本号（当前 `0.1.9`）。
 2. 运行 `pnpm lint && pnpm test && pnpm typecheck`，并确认 `pnpm build` 通过。
 3. 执行 `pnpm pack:theme`，生成 `artifacts/valaxy-theme-pure-<version>.tgz`。
 4. 提交并推送仓库（提交信息使用简体中文）。
@@ -66,4 +65,4 @@ pnpm --dir docs exec valaxy build --ssg --output dist-verify-<n>
 
 - Valaxy `1.7.1` 为当前开发基线；peer 依赖 `valaxy >=1.0.0-rc.11 <2`、`vue ^3.5.41`、`vue-router ^5.0.3`。
 - 工作区统一 Vue `^3.5.46`、Vue Router `^5.6.0`、`@waline/client ^3.18.0`、`@valaxyjs/utils 1.7.1`、Press `1.7.1`。
-- 新版本 Valaxy 发布后，先同步工作区依赖与基线文档，再运行完整检查与 demo/docs 构建。
+- 新版本 Valaxy 发布后，先同步工作区依赖与基线文档，再运行完整检查与 demo 构建。
