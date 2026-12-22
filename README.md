@@ -1,6 +1,6 @@
 # EdgeDocs
 
-边缘星2020 的文档站（<https://docs.byx2020.com/>），使用 [Valaxy](https://valaxy.site) 1.7.0 与 `valaxy-theme-press` 构建，统一收录四套文档。
+边缘星2020 的文档站（<https://docs.byx2020.com/>），使用 [Valaxy](https://valaxy.site) 1.7.1 与 `valaxy-theme-press` 构建，统一收录四套文档。
 
 ## 文档分区
 
