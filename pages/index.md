@@ -1,57 +1,71 @@
 ---
 layout: home
-title: EdgeCloud 文档
-titleTemplate: EdgeCloud 文档
-description: 'EdgeCloud文档列表'
+title: 边缘星云文档
+titleTemplate: 边缘星云文档
+description: '边缘星2020的文档站，收录 EdgeCloud、主题文档、自修室与 QQ 相关的四套文档。'
+comment: false
 
 hero:
-  name: EdgeCloud
-  text: 边缘星云文档
-  tagline: EdgeCloud（EC）是一个非盈利的工具型 Q 群机器人，致力于提供个人数据聚合、发言榜、词云合成、链接解析与信息推送等实用功能。
+  name: 边缘星云文档
+  text: 文档中心
+  tagline: 收录 EdgeCloud 群机器人、主题文档、图书馆自修室与 QQ 使用相关的四套文档，持续更新中。
   actions:
     - theme: brand
-      text: EdgeCloud 信息介绍
-      link: /intro/ec
+      text: EdgeCloud 文档
+      link: /ec/
       type: fly
     - theme: alt
-      text: EdgeCloud 指令概览
-      link: /intro/help
+      text: 主题文档
+      link: /pure/
     - theme: alt
-      text: 更新日志
-      link: /log/log
+      text: 自修室文档
+      link: /zxs/
+    - theme: alt
+      text: QQ 相关文档
+      link: /qq/
 
-featuresTitle: 文档导航
-featuresDescription: 文档仍在持续完善中，涵盖 EdgeCloud 的介绍、指令、更新日志与机器人搭建导航。
+featuresTitle: 文档分区
+featuresDescription: 四套文档分别归档于独立路径下，可在顶部导航或下方目录直接进入。
 
 features:
-  - icon: i-ri-information-line
-    title: EdgeCloud 信息介绍
-    details: EC 的介绍与说明、EC·α 与 EC·β 的区别、运行特性及邀请入群流程。
-  - icon: i-ri-command-line
-    title: EdgeCloud 指令概览
-    details: 基础指令、搜索、群数据、图片、娱乐、群管、推送与扩展功能指令说明。
-  - icon: i-ri-history-line
-    title: EdgeCloud 更新日志
-    details: EdgeCloud 从 2021 年 03 月 14 日至今的全部更新日志。
   - icon: i-ri-robot-line
-    title: QQ Bot 搭建导航
-    details: 开源 QQ 机器人框架、协议端与相关项目汇总，便于自行搭建机器人。
+    title: EdgeCloud 文档
+    details: EdgeCloud（EC）群机器人的信息介绍、指令概览、更新日志与 QQ Bot 搭建导航。
+  - icon: i-ri-palette-line
+    title: 主题文档
+    details: Astro Theme Pure 主题的安装、配置、内容创作、部署、组件与自定义文档。
+  - icon: i-ri-book-open-line
+    title: 自修室文档
+    details: 图书馆自修室的各群状态、通用群规、周年致辞、公告与组织管理文档。
+  - icon: i-ri-qq-line
+    title: QQ 相关文档
+    details: QQ 相关链接汇总、QQ 群被封申诉教程与群名片颜色代码等参考内容。
 ---
 
-## EdgeCloud文档列表
+## 文档目录
 
-### 工具型Q群机器人文档
+### [EdgeCloud 文档](/ec/)
 
-- **介绍**
-  - [EdgeCloud信息介绍](/intro/ec)
-  - [EdgeCloud指令概览](/intro/help)
-- **日志**
-  - [EdgeCloud更新日志](/log/log)
-- **其他**
-  - [QQ Bot搭建导航](/other/bot)
+- [EdgeCloud 信息介绍](/ec/intro/ec)
+- [EdgeCloud 指令概览](/ec/intro/help)
+- [EdgeCloud 更新日志](/ec/log/log)
+- [QQ Bot 搭建导航](/ec/other/bot)
 
-### 问题反馈
+### [主题文档](/pure/)
 
-如果遇到通过查阅本文档仍不能解决的问题，可在EC官方群(第三边缘星云)反馈。
+- [快速开始](/pure/setup/getting-started)
+- [配置](/pure/setup/configuration)
+- [用户组件](/pure/integrations/components)
+- [更新主题](/pure/advanced/update)
 
-同时在反馈问题或提出建议之前，也应确认自己已经阅读过了上面的文档内容，否则一律视为无效反馈和建议。
+### [自修室文档](/zxs/)
+
+- [自修室各群状态一览](/zxs/intro/group)
+- [通用群规](/zxs/intro/regulation)
+- [自修室各组织简介](/zxs/other/organization)
+
+### [QQ 相关文档](/qq/)
+
+- [QQ 相关链接汇总](/qq/intro/url)
+- [QQ 群被封申诉教程](/qq/log/ban)
+- [QQ 群群名片颜色代码](/qq/other/color)

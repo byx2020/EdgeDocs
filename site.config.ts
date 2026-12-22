@@ -3,9 +3,9 @@ import { defineSiteConfig } from 'valaxy'
 export default defineSiteConfig({
   lang: 'zh-CN',
   languages: ['zh-CN'],
-  title: 'EdgeCloud 文档',
+  title: '边缘星云文档',
   url: 'https://docs.byx2020.com/',
-  description: 'EdgeCloud（EC）群机器人的使用文档与更新日志，包含信息介绍、指令概览、更新日志和 QQ Bot 搭建导航。',
+  description: '边缘星2020的文档站，收录 EdgeCloud、主题文档、自修室与 QQ 相关的四套文档。',
   seo: {
     ogImage: '/images/social-card.png',
   },

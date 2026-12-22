@@ -1,0 +1,5 @@
+// 文档正文中的超长链接自动换行，避免窄屏出现横向滚动
+.markdown-body a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

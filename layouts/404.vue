@@ -38,7 +38,7 @@
 
 .edge-not-found-code {
   margin: 0 0 8px;
-  color: var(--va-c-primary, #0078e7);
+  color: var(--va-c-primary, #9200d1);
   font-size: 56px;
   font-weight: 700;
   line-height: 1;
@@ -63,7 +63,7 @@
   min-height: 40px;
   padding: 0 20px;
   border-radius: 999px;
-  background: var(--va-c-primary, #0078e7);
+  background: var(--va-c-primary, #9200d1);
   color: #fff;
   text-decoration: none;
 }

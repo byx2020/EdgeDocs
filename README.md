@@ -1,20 +1,23 @@
 # EdgeDocs
 
-[EdgeCloud](https://www.byx2020.com/) 文档站，使用 [Valaxy](https://valaxy.site) 1.7.0 与 `valaxy-theme-press` 构建，目标域名为 <https://docs.byx2020.com/>。
+边缘星2020 的文档站（<https://docs.byx2020.com/>），使用 [Valaxy](https://valaxy.site) 1.7.0 与 `valaxy-theme-press` 构建，统一收录四套文档。
 
-文档内容由旧 Astro-Theme-Pure 仓库的 `src/content/docs-ec` 迁移而来（原地址 `https://www.byx2020.com/docs-ec`）。
+## 文档分区
 
-## 页面结构
+采用单一站点 + 路径前缀的方案，根路径 `/` 为文档门户，各分区入口与对应来源如下：
 
-| 路径 | 内容 |
-| --- | --- |
-| `/` | 文档首页、导航与问题反馈 |
-| `/intro/ec` | EdgeCloud 信息介绍 |
-| `/intro/help` | EdgeCloud 指令概览 |
-| `/log/log` | EdgeCloud 更新日志 |
-| `/other/bot` | QQ Bot 搭建导航 |
+| 分区 | 入口 | 内容 |
+| --- | --- | --- |
+| EdgeCloud 文档 | `/ec` | EC 信息介绍、指令概览、更新日志、QQ Bot 搭建导航 |
+| 主题文档 | `/pure` | Astro Theme Pure 主题文档（设置、集成、高级） |
+| 自修室文档 | `/zxs` | 各群状态、通用群规、周年致辞、群公告、组织简介与管理要求 |
+| QQ 相关文档 | `/qq` | QQ 相关链接汇总、群被封申诉教程、群名片颜色代码 |
 
-本地静态资源：`public/images/help/` 为文档演示图片，`public/favicon/` 为站点图标。
+四套文档均由旧 `Astro-Theme-Pure` 仓库的 `src/content/docs*` 迁移而来，路径保持原目录层级并加上分区前缀（例如 `/ec/intro/help`、`/pure/advanced/update`、`/zxs/intro/group`、`/qq/log/ban`）。
+
+- 顶部导航提供四个分区入口，侧边栏按路径前缀（`/ec`、`/pure`、`/zxs`、`/qq`）分别渲染。
+- 站点主色统一为紫色 `#9200D1`（`valaxy.config.ts` 的 `themeConfig.colors.primary`，与主站保持一致）。
+- 本地静态资源：`public/images/help/` 为 EdgeCloud 演示图片，`public/images/qq/ban/` 为 QQ 申诉教程图片，`public/favicon/` 为站点图标。
 
 ## 本地开发
 
@@ -48,10 +51,11 @@ pnpm exec valaxy build --ssg --log info --output dist-verify
    ```
 
 3. 在 Worker 的 **Settings → Domains & Routes** 中添加自定义域名 `docs.byx2020.com`，并确保 DNS 解析由 Cloudflare 托管。
-4. 文档页评论使用 Waline（`https://waline.byx2020.com/`），首次部署后需在 Waline 服务端允许 `docs.byx2020.com` 域名，否则评论区无法加载。
+4. 文档页评论使用 Waline（`https://waline.byx2020.com/`），首次部署后需在 Waline 服务端允许 `docs.byx2020.com` 域名，否则评论区无法加载。评论与浏览量默认以页面路径为标识；旧评论 path 映射由维护者另行处理。
 
 ## 配置说明
 
 - `site.config.ts`：站点标题、`https://docs.byx2020.com/` 地址、单语言、本地搜索、评论、图片缩放与 llms 输出。
-- `valaxy.config.ts`：`valaxy-theme-press` 主题配置（导航、侧边栏、编辑链接、页脚）与 Waline 评论插件。
+- `valaxy.config.ts`：`valaxy-theme-press` 主题配置（紫色主题色、顶部导航、四分区侧边栏、编辑链接、页脚）与 Waline 评论插件。
+- `styles/index.scss`：站点级样式补充（正文超长链接自动换行）。
 - `features.cssI18n: false`：站点为单语内容，关闭 CSS 单页国际化。
