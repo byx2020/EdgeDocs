@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# valaxy / vite build artifacts
+dist/
+dist-verify*/
+dist-ssr/
+.vite-ssg-dist/
+.vite-ssg-temp/
+**/.valaxy/
+.wrangler/
+*.local
+
+# generated feeds / search index
+public/atom.xml
+public/feed.xml
+public/feed.json
+public/valaxy-fuse-list.json
+
+# logs & editors
+*.log
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
