@@ -11,16 +11,12 @@ export default defineValaxyConfig<PressTheme.Config>({
   },
 
   themeConfig: {
-    logo: '/favicon/favicon.ico',
+    logo: '/favicon/document-purple.svg',
     colors: {
       primary: '#9200D1',
     },
     nav: [
       { text: '首页', link: '/' },
-      { text: 'EdgeCloud', link: '/ec/' },
-      { text: '主题文档', link: '/pure/' },
-      { text: '自修室', link: '/zxs/' },
-      { text: 'QQ 相关', link: '/qq/' },
       { text: '主站', link: 'https://www.byx2020.com/' },
     ],
     sidebar: {
@@ -129,7 +125,7 @@ export default defineValaxyConfig<PressTheme.Config>({
       text: '在 GitHub 上编辑此页',
     },
     footer: {
-      message: '边缘星云文档仍在持续完善中，欢迎在 GitHub 提交反馈。',
+      message: '边缘文档仍在持续完善中，欢迎在 GitHub 提交反馈。',
       copyright: 'Copyright © 2020-present <a href="https://github.com/byx2020" target="_blank" rel="noopener">边缘星2020</a>',
     },
     socialLinks: [

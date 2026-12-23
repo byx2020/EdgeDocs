@@ -1,12 +1,12 @@
 ---
 layout: home
-title: 边缘星云文档
-titleTemplate: 边缘星云文档
+title: 边缘文档
+titleTemplate: 边缘文档
 description: '边缘星2020的文档站，收录 EdgeCloud、主题文档、自修室与 QQ 相关的四套文档。'
 comment: false
 
 hero:
-  name: 边缘星云文档
+  name: 边缘文档
   text: 文档中心
   tagline: 收录 EdgeCloud 群机器人、主题文档、图书馆自修室与 QQ 使用相关的四套文档，持续更新中。
   actions:
@@ -25,7 +25,7 @@ hero:
       link: /qq/
 
 featuresTitle: 文档分区
-featuresDescription: 四套文档分别归档于独立路径下，可在顶部导航或下方目录直接进入。
+featuresDescription: 四套文档分别归档于独立路径下，可通过下方入口直接进入。
 
 features:
   - icon: i-ri-robot-line

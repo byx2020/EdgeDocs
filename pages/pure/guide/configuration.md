@@ -128,7 +128,7 @@ interface PureHomeSocial {
 | Steam | `custom:steam` | `0.9529` |
 | QQ 群 | `custom:qq-group` | `1` |
 
-以上 `scale` 系数以旧站 `astro.byx2020.com` 的社交图标视觉高度为基准。`custom:xiaohongshu` 使用裁切后的宽字标 `viewBox`（`1.68 6.88 20.64 10.24`），高度固定为 `1.5rem`、宽度按原比例自动撑开；其余内置图标使用方形画布。
+以上 `scale` 系数以本主题线上示例 [www.byx2020.com](https://www.byx2020.com/) 的社交图标视觉高度为基准。`custom:xiaohongshu` 使用裁切后的宽字标 `viewBox`（`1.68 6.88 20.64 10.24`），高度固定为 `1.5rem`、宽度按原比例自动撑开；其余内置图标使用方形画布。
 
 ```ts
 home: {

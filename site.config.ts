@@ -3,7 +3,7 @@ import { defineSiteConfig } from 'valaxy'
 export default defineSiteConfig({
   lang: 'zh-CN',
   languages: ['zh-CN'],
-  title: '边缘星云文档',
+  title: '边缘文档',
   url: 'https://docs.byx2020.com/',
   description: '边缘星2020的文档站，收录 EdgeCloud、主题文档、自修室与 QQ 相关的四套文档。',
   seo: {
@@ -16,7 +16,7 @@ export default defineSiteConfig({
     link: 'https://github.com/byx2020',
     avatar: '/images/avatar.webp',
   },
-  favicon: '/favicon/favicon.ico',
+  favicon: '/favicon/document-purple.svg',
   search: {
     enable: true,
     provider: 'local',

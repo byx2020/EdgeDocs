@@ -52,7 +52,7 @@ export default defineSiteConfig({
 route.path.replace(/\/$/, '') || '/'
 ```
 
-即统一去掉末尾斜杠（如 `/posts/hello/` → `/posts/hello`，首页为 `/`），与旧站 `location.pathname.replace(/\/+$/, '') || '/'` 的评论数据规则一致。
+即统一去掉末尾斜杠（如 `/posts/hello/` → `/posts/hello`，首页为 `/`），与 Astro Pure 站点 `location.pathname.replace(/\/+$/, '') || '/'` 的评论数据规则一致。
 
 ## 单页关闭
 
@@ -71,4 +71,4 @@ comment: false
 ## 部署提示
 
 - 后端服务（如独立部署的 Waline）需要允许站点域名跨域访问。
-- 旧站评论迁移时，如果旧评论 key 与新站点 path 不一致，需要在安装 Waline 数据前完成 path 映射或数据导入。
+- 从旧评论系统迁移时，如果旧评论 key 与新站点 path 不一致，需要在安装 Waline 数据前完成 path 映射或数据导入。

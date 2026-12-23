@@ -66,7 +66,7 @@ hideOnPageTypes: home
 
 ## 阅读时长覆盖
 
-主题默认按旧站 Astro Pure 口径计算阅读时长（详见[Markdown 与阅读体验](/pure/guide/markdown)）。如果文章显式写了 `readingTime` 或 `wordCount`，则优先使用 frontmatter 中的值：
+主题默认按上游 astro-theme-pure 的 Astro Pure 口径计算阅读时长（详见[Markdown 与阅读体验](/pure/guide/markdown)）。如果文章显式写了 `readingTime` 或 `wordCount`，则优先使用 frontmatter 中的值：
 
 ```yaml
 readingTime: 5

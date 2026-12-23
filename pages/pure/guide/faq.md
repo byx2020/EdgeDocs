@@ -33,7 +33,7 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 - 检查 `site.config.ts` 的 `comment.enable` 是否为 `true`，文章 frontmatter 是否写了 `comment: false`。
 - 检查 `valaxy.config.ts` 的 `addons` 中是否注册了 `addonWaline` 并填写有效 `serverURL`。
 - 确认 Waline 服务端允许当前站点域名跨域访问。
-- 旧评论未显示时，检查评论 path 是否与旧站一致（规则：去掉末尾斜杠，首页为 `/`）。
+- 旧评论未显示时，检查评论 path 是否与迁移前站点一致（规则：去掉末尾斜杠，首页为 `/`）。
 
 ### 分享图不是文章封面？
 
