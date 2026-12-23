@@ -1,1 +1,40 @@
+# EdgeDocs（https://docs.byx2020.com）重定向规则
+# 文件位置：public/_redirects（构建时复制到 dist/_redirects，由 wrangler.jsonc 的 Workers Static Assets 解析）
+# 说明：16 条旧 URL 的源路径在 www 域，由 EdgeSite 的 public/_redirects 承接 301；
+#       本文件中的 301 规则用于 docs 域自身兜底：若旧路径以 docs.byx2020.com/docs-* 形式被请求，同样一次 301 到最终地址。
+#       目标均为 canonical 形式（栏目根带斜杠、内页不带斜杠，均直接 200，不触发 auto-trailing-slash 307）；
+#       目标不带查询串，原查询串由 Workers 自动保留。
+
+# --- 静态 301（旧路径兜底，与 EdgeSite 映射一致） ---
+/docs-ec https://docs.byx2020.com/ec/ 301
+/docs-ec/ https://docs.byx2020.com/ec/ 301
+/docs-ec/intro/ec https://docs.byx2020.com/ec/intro/ec 301
+/docs-ec/intro/ec/ https://docs.byx2020.com/ec/intro/ec 301
+/docs-ec/intro/help https://docs.byx2020.com/ec/intro/help 301
+/docs-ec/intro/help/ https://docs.byx2020.com/ec/intro/help 301
+/docs-qq/log/ban https://docs.byx2020.com/qq/log/ban 301
+/docs-qq/log/ban/ https://docs.byx2020.com/qq/log/ban 301
+/docs-qq/rss.xml https://docs.byx2020.com/qq/ 301
+/docs https://docs.byx2020.com/ 301
+/docs/ https://docs.byx2020.com/ 301
+/docs/setup/deployment https://docs.byx2020.com/pure/guide/development 301
+/docs/setup/deployment/ https://docs.byx2020.com/pure/guide/development 301
+/docs/setup/configuration https://docs.byx2020.com/pure/guide/configuration 301
+/docs/setup/configuration/ https://docs.byx2020.com/pure/guide/configuration 301
+/docs/setup/getting-started https://docs.byx2020.com/pure/guide/getting-started 301
+/docs/setup/getting-started/ https://docs.byx2020.com/pure/guide/getting-started 301
+/docs/integrations/advanced https://docs.byx2020.com/pure/ 301
+/docs/integrations/advanced/ https://docs.byx2020.com/pure/ 301
+/docs/advanced/optimize https://docs.byx2020.com/pure/ 301
+/docs/advanced/optimize/ https://docs.byx2020.com/pure/ 301
+/docs/advanced/about https://docs.byx2020.com/pure/ 301
+/docs/advanced/about/ https://docs.byx2020.com/pure/ 301
+/docs/rss.xml https://docs.byx2020.com/ 301
+/integrations/advanced https://docs.byx2020.com/pure/ 301
+/integrations/advanced/ https://docs.byx2020.com/pure/ 301
+/about/site https://www.byx2020.com/about 301
+/about/site/ https://www.byx2020.com/about 301
+/rss.xml https://www.byx2020.com/feed.xml 301
+
+# --- 既有规则（保持不动）：百度站点验证 .html → .txt 的 200 代理，绕过 auto-trailing-slash 对 .html 的 307 ---
 /baidu_verify_codeva-2RwUbunmSf.html /baidu_verify_codeva-2RwUbunmSf.txt 200
