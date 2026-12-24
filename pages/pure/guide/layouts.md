@@ -48,6 +48,21 @@ usePageTitle('关于')
 
 页面标题优先级为：`frontmatter.title`（若存在）> 传入标题 > 站点 `title`。`usePageTitle` 仅写入 `title`、`og:title`、`twitter:title`，不修改 description、canonical 与 robots。主题内置页面（首页、文章、归档、标签、搜索等）已经自带标题，无需手动调用。
 
+自定义页面也可以直接复用主题的页面信息栏与评论区组件（与旧站关于、友链页一致）：
+
+```vue
+<h1 class="pure-page-title">
+  关于
+</h1>
+<PurePageInfo class="doc-page-info" />
+
+<!-- 正文 -->
+
+<PureComment />
+```
+
+`PurePageInfo` 按当前页面 path 显示 Waline 浏览数与评论数，并将「评论」链接锚定到 `PureComment` 的 `#waline` 根元素；行为与配置说明见[评论（Waline）](/pure/guide/comments)。
+
 ## SSG 路由注入
 
 主题提供动态路由 `/posts/[page]` 与 `/tags/[tag]`。使用 SSG 构建时，站点需要在 `vite.config.ts` 的 `ssgOptions.includedRoutes` 中注入分页路由与所有标签路由，否则只会生成 `/posts` 与 `/tags` 入口页：

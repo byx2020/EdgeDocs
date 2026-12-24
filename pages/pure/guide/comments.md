@@ -64,6 +64,15 @@ comment: false
 
 `draft: true` 的草稿文章同样不会显示评论区与页面信息。
 
+## 页面信息（浏览 / 评论）
+
+文章页标题下方以及自定义页面可放置 `<PurePageInfo />`，显示 `X 浏览 | Y 评论`（14px 斜体、muted 色；「评论」链接指向 `#waline`）：
+
+- 组件复用 `valaxy-addon-waline` 的页头元信息同步：浏览数通过访问级 claim 与评论区 `WalineClient` 共享，每次访问只自增一次，滚动到评论区不会重复计数；评论数为只读查询。
+- 即使 addon 未显式配置 `pageview` / `comment` 选项，组件也会按默认选择器（`.waline-pageview-count` / `.waline-comment-count`）同步；配置为 `true` 或自定义选择器时与评论区客户端自动去重。
+- `PureComment` 的根元素带 `id="waline"`，点击「评论」会滚动到评论区并按 `comment.lazy` 触发懒加载。
+- 组件仅依赖 Waline `serverURL` 与 `comment.enable`：未配置 Waline 或关闭评论时不渲染，也不会发起请求。
+
 ## 样式与主题变量
 
 主题内置了与 Pure 配色对齐的 Waline 样式，使用 `--pure-primary`、`--pure-background`、`--pure-border` 等语义变量，亮/暗色模式自动适配。如需调整 Waline 外观，可在站点 `styles/index.scss` 中覆盖 `--waline-*` 变量。
