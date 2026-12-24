@@ -53,7 +53,7 @@ pnpm exec valaxy build --ssg --log info --output dist-verify
 
 3. 在 Worker 的 **Settings → Domains & Routes** 中添加自定义域名 `docs.byx2020.com`，并确保 DNS 解析由 Cloudflare 托管。
 4. 文档页评论使用 Waline（`https://waline.byx2020.com/`），首次部署后需在 Waline 服务端允许 `docs.byx2020.com` 域名，否则评论区无法加载。评论与浏览量默认以页面路径为标识；旧评论 path 映射由维护者另行处理。
-5. 百度站点验证：`public/baidu_verify_codeva-2RwUbunmSf.txt` 保存校验原文，`public/_redirects` 将 `/baidu_verify_codeva-2RwUbunmSf.html` 以 `200` 代理到该 `.txt`，绕过 Workers Static Assets `auto-trailing-slash` 对 `.html` 的 307 重定向，同时不引入 Worker 脚本、不改动 `wrangler.jsonc`。
+5. 站点验证文件：`public/baidu_verify_codeva-2RwUbunmSf.txt`（百度）与 `public/ByteDanceVerify.txt`（字节跳动）保存校验原文，`public/_redirects` 分别将对应的 `.html` 校验地址以 `200` 代理到 `.txt`，绕过 Workers Static Assets `auto-trailing-slash` 对 `.html` 的 307 重定向，同时不引入 Worker 脚本、不改动 `wrangler.jsonc`。
 
 ## 配置说明
 

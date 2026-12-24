@@ -38,3 +38,6 @@
 
 # --- 既有规则（保持不动）：百度站点验证 .html → .txt 的 200 代理，绕过 auto-trailing-slash 对 .html 的 307 ---
 /baidu_verify_codeva-2RwUbunmSf.html /baidu_verify_codeva-2RwUbunmSf.txt 200
+
+# --- 字节跳动站点验证：.html → .txt 的 200 代理，绕过 auto-trailing-slash 对 .html 的 307 ---
+/ByteDanceVerify.html /ByteDanceVerify.txt 200
