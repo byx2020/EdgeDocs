@@ -101,10 +101,22 @@ export default defineValaxyConfig<ThemeConfig>({
 
 ## 本地开发与构建
 
+站点项目中的常用命令：
+
 ```bash
-pnpm dev        # 启动开发服务器
-pnpm build      # SSG 构建，输出到 dist/
+pnpm dev        # 启动开发服务器（默认 http://localhost:4859）
+pnpm build      # SSG 构建，输出到站点根目录 dist/
 pnpm serve      # 预览构建结果
+```
+
+主题仓库以 `demo/` 预览站点验证主题，构建产物输出到 `demo/dist/`：
+
+```bash
+pnpm dev              # 启动 demo 开发服务器
+pnpm build            # 构建 demo（SSG），输出到 demo/dist/
+pnpm --dir demo serve # 预览 demo 构建结果
+pnpm lint && pnpm test && pnpm typecheck
+pnpm pack:theme       # 打包主题到 artifacts/valaxy-theme-pure-<version>.tgz
 ```
 
 文章写在 `pages/posts/` 下，首页、关于、友链等自定义页面写在 `pages/` 下。文章字段与封面写法见[文章 Frontmatter](/pure/guide/frontmatter)。

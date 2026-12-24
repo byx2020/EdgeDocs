@@ -55,6 +55,11 @@ const { headers } = useOutline()
 
 > `useOutline()` 返回 `{ headers }`，每一项包含 `title`、`link`、`level` 以及可选的 `children`；`PureTOCDrawer` 的默认插槽也会透传 `{ close, headers }`。
 
+## 封面模糊渐隐与返回顶部
+
+- 文章页使用 `heroImage` 时，封面下方叠加一层模糊背景；它随滚动位置分三段降低不透明度（`0.6 → 0.45 → 0.3 → 0.15`），避免封面长时间遮挡标题与正文。
+- 页面滚动超过 `300px` 后，右下角显示返回顶部按钮：默认显示当前阅读百分比，悬停时或阅读进度达到 `100%` 时切换为向上箭头；点击后平滑回到顶部（遵循 `prefers-reduced-motion`）。
+
 ## 外链箭头
 
 在站点 `valaxy.config.ts` 为正文外链追加类名：

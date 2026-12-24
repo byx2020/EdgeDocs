@@ -1,6 +1,6 @@
 ---
 title: '开发与发布'
-description: 'Valaxy Theme Pure 仓库结构、开发检查命令、打包与 npm 发布流程。'
+description: 'Valaxy Theme Pure 仓库结构、开发检查命令、打包与 npm Trusted Publishing 发布流程。'
 ---
 
 ## 仓库结构
@@ -42,20 +42,28 @@ pnpm --dir demo exec valaxy build --ssg --output dist-verify-<n>
 
 ## 发版流程
 
+主题 npm 包通过 **npm Trusted Publishing（受信任的发布者 / OIDC）** 发布。npm 包设置中已绑定发布者：GitHub Actions、仓库 `byx2020/Valaxy-Theme-Pure`、工作流 `release.yml`（允许 `npm publish` 与 `npm stage publish`）；仓库不再保存 npm 发布 token。
+
 1. 修改 `theme/package.json` 的版本号（当前 `0.1.10`）。
 2. 运行 `pnpm lint && pnpm test && pnpm typecheck`，并确认 `pnpm build` 通过。
-3. 执行 `pnpm pack:theme`，生成 `artifacts/valaxy-theme-pure-<version>.tgz`。
-4. 提交并推送仓库（提交信息使用简体中文）。
-5. 发布到 npm（使用官方源）：
+3. 以简体中文提交信息提交并推送仓库。
+4. 触发 Release 工作流：推送版本标签（`git tag v<version> && git push origin v<version>`），或在 GitHub Actions 的 **Release** 工作流中点击 **Run workflow**。
+5. 工作流依次执行 `pnpm install --frozen-lockfile`、`pnpm check`、`npm install -g npm@latest`（满足 npm CLI ≥ 11.5.1 要求），再在 `theme/` 目录执行 `pnpm publish --access public --no-git-checks --registry=https://registry.npmjs.org/`；OIDC 发布会自动生成 provenance 证明。推送标签时还会运行 `changelogithub` 创建 GitHub Release，手动 `workflow_dispatch` 触发时跳过该步骤。
+6. 发布后 npm 可能需要几十秒到数分钟处理版本元数据；确认 `registry.npmjs.org/valaxy-theme-pure` 出现新版本后，在站点升级 `valaxy-theme-pure` 依赖，重新安装并构建验证。
+7. 如需在发版前验证源码包，可执行 `pnpm pack:theme` 并在使用方站点临时安装本地 tarball（`pnpm add file:../Valaxy-Theme-Pure/artifacts/valaxy-theme-pure-<version>.tgz`），确认无误后再切换回 npm 版本号。
 
-   ```bash
-   npm publish ./artifacts/valaxy-theme-pure-<version>.tgz \
-     --registry=https://registry.npmjs.org \
-     --access public
-   ```
+注意：
 
-6. 使用方站点升级 `valaxy-theme-pure` 依赖，重新安装并构建验证。
-7. 如需在发版前验证源码包，可在使用方站点临时安装本地 tarball（`pnpm add file:../Valaxy-Theme-Pure/artifacts/valaxy-theme-pure-<version>.tgz`），确认无误后再切换回 npm 版本号。
+- 修改 `release.yml` 时需保留 `permissions.id-token: write` 与前置的 npm CLI 升级步骤；工作区依赖使用 `catalog:`，发布继续通过 `pnpm publish`（由 pnpm 打包并改写依赖版本，再调用 npm CLI 走 OIDC）。
+- 包的发布访问已设为「Require two-factor authentication and disallow bypass 2fa tokens」，长期 token 不能绕过 2FA 发布；本地手工发布仅作兜底，需要维护者账号的 2FA 动态码：
+
+  ```bash
+  pnpm pack:theme
+  npm publish ./artifacts/valaxy-theme-pure-<version>.tgz \
+    --registry=https://registry.npmjs.org \
+    --access public \
+    --otp=<6位动态码>
+  ```
 
 ::: tip npm 源同步
 发布后 npm 官方源元数据通常需要几十秒到数分钟才能被镜像或包管理器查询到；升级站点依赖时如遇 `No matching version`，可稍候重试并指定 `--registry=https://registry.npmjs.org/`。

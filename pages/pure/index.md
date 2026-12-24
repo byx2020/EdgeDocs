@@ -8,7 +8,7 @@ comment: false
 
 **Valaxy Theme Pure** 是面向 [Valaxy](https://valaxy.site) 的 Pure 风格主题，视觉与阅读体验参考上游 [astro-theme-pure](https://github.com/cworld1/astro-theme-pure)：紫色主题色、系统字体栈、极简单栏 + 文章右侧目录、移动端目录抽屉、Pure 风格的 Markdown 排版与阅读时长；当前 [www.byx2020.com](https://www.byx2020.com/) 即基于本主题构建。
 
-- 当前主题版本：`valaxy-theme-pure@0.1.10`
+- 当前主题版本：`valaxy-theme-pure@0.1.10`（改用 Valaxy 原生 `statistics` 阅读时长与字数，新增目录分段阅读进度、返回顶部阅读百分比与封面模糊背景滚动渐隐）
 - 当前开发基线：Valaxy `1.7.1`（peer 依赖 `>=1.0.0-rc.11 <2`）
 - 仓库地址：[byx2020/Valaxy-Theme-Pure](https://github.com/byx2020/Valaxy-Theme-Pure)
 - 线上示例：[www.byx2020.com](https://www.byx2020.com/)
@@ -39,13 +39,13 @@ comment: false
 
 ### 开发
 
-- [开发与发布](/pure/guide/development)：仓库结构、检查命令、打包与 npm 发布流程。
+- [开发与发布](/pure/guide/development)：仓库结构、检查命令、打包与 npm Trusted Publishing（OIDC）发布流程。
 - [兼容性与常见问题](/pure/guide/faq)：版本基线、已知限制与常见问题排查。
 
 ## 特性一览
 
-- **页面**：首页（`themeConfig.home` 配置驱动）、文章列表与分页、按年归档、标签云与标签文章、Fuse 全文搜索、404、关于/友链/条款页面模式。
-- **文章**：`heroImage` 封面、日期/更新日期/阅读时长/语言/标签元信息、右侧粘性目录、移动端目录抽屉、版权框（复制链接/二维码/微博/X/Bluesky）、上下篇与 Waline 评论。
+- **页面**：首页（`themeConfig.home` 配置驱动）、文章列表与分页、按年归档、标签云与标签文章、Fuse 全文搜索、404；关于/友链/条款等自定义页面放在站点仓库，复用主题外壳、页面标题与移动端目录抽屉。
+- **文章**：`heroImage` 封面（模糊背景随滚动分三段渐隐）、日期/更新日期/阅读时长/语言/标签元信息、右侧粘性目录（含分段阅读进度）、移动端目录抽屉、版权框（复制链接/二维码/微博/X/Bluesky）、上下篇与 Waline 评论；页面滚动后返回顶部按钮显示阅读百分比。
 - **Markdown**：Valaxy 原生 Shiki 双主题、KaTeX、代码复制、medium-zoom、交互式 Vue 演示容器（`demo` 代码块），叠加 Pure 风格引用块、2px 网格表格、行内代码换行、图片无阴影、外链 `↗`、长代码块折叠。
 - **视觉细节**：首页社交图标支持内置自绘 `custom:*` 图标与 `scale` 视觉高度归一；首页与文章页按钮统一为可见边框与悬停反馈；日期统一为 `YYYY/MM/DD` 与「发布于 / 更新于」文案；页脚显示「基于 Valaxy & Pure 构建」。
 - **国际化**：CSS i18n（`::: zh-CN` / `::: en`）、目录按语言过滤、`useLocaleTitle` 解析本地化标题。
