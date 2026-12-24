@@ -63,6 +63,8 @@ usePageTitle('关于')
 
 `PurePageInfo` 按当前页面 path 显示 Waline 浏览数与评论数，并将「评论」链接锚定到 `PureComment` 的 `#waline` 根元素；行为与配置说明见[评论（Waline）](/pure/guide/comments)。
 
+如果页面正文使用 `.markdown-body` 排版，请把 `<PureComment />` 放在 `.markdown-body` 容器之外（与旧站 `not-prose` 评论区一致），避免正文的段落、图片与链接样式影响评论组件。
+
 ## SSG 路由注入
 
 主题提供动态路由 `/posts/[page]` 与 `/tags/[tag]`。使用 SSG 构建时，站点需要在 `vite.config.ts` 的 `ssgOptions.includedRoutes` 中注入分页路由与所有标签路由，否则只会生成 `/posts` 与 `/tags` 入口页：

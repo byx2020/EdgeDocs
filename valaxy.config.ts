@@ -156,7 +156,6 @@ export default defineValaxyConfig<PressTheme.Config>({
       pageview: true,
       comment: true,
       imageUploader: false,
-      showMeta: false,
       dark: 'html.dark',
       locale: {
         reaction0: '点赞',

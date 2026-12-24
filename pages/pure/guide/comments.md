@@ -75,7 +75,20 @@ comment: false
 
 ## 样式与主题变量
 
-主题内置了与 Pure 配色对齐的 Waline 样式，使用 `--pure-primary`、`--pure-background`、`--pure-border` 等语义变量，亮/暗色模式自动适配。如需调整 Waline 外观，可在站点 `styles/index.scss` 中覆盖 `--waline-*` 变量。
+主题在 `theme/styles/waline.scss` 中内置了与上游 astro-theme-pure 对齐的 `#waline` 样式，颜色映射到 `--pure-*` 语义变量，亮/暗色随 `html.dark` 自动切换：
+
+- **表单与正文**：`--waline-theme-color` 使用 `--pure-foreground`（提交按钮、激活态文字为中性色），`--waline-active-color` 使用 `--pure-primary`，正文 `--waline-color` 为 `--pure-muted-foreground`，表单底色 `--waline-bg-color` 为 `--pure-muted`。
+- **点赞（reaction）**：隐藏 Waline 默认的标题与文字标签，只显示心形图标 + 数量 + 「赞」；选中态使用 `--waline-theme-color` 背景与 `--waline-bg-color` 文字，暗色模式下图标自动反色。
+- **评论者 UA**：`.wl-meta` 中由 Waline 根据服务端返回的 `addr` / `browser` / `os` 字段渲染的标签（如 `Edge148.0`、`Windows 10`）保持默认显示；主题只做换行兜底，不要在站点样式中隐藏 `.wl-meta`。Waline 并没有 `showMeta` 选项，旧配置中的 `showMeta: false` 不会影响 UA 标签，请直接移除。
+- **排版隔离**：`<PureComment />` 建议放在 `.markdown-body` 之外（与旧站 `not-prose` 评论容器一致）；主题对 `#waline` 的字体、`.wl-content p` 与 `.wl-user-avatar` 做了兜底重置，即使嵌入正文容器也不会继承正文排版。
+
+如需调整 Waline 外观，请在站点 `styles/index.scss` 中把 `--waline-*` 覆盖写到 `#waline` 选择器上（主题变量定义在 `#waline`，`:root` 上的同名变量不会覆盖它），例如：
+
+```scss
+#waline {
+  --waline-theme-color: hsl(var(--pure-primary));
+}
+```
 
 ## 部署提示
 
