@@ -5,25 +5,29 @@ description: '阅读时长、目录抽屉、外链箭头、长代码块折叠、
 
 ## 阅读时长
 
-主题通过 Valaxy 的 `statistics` 钩子（`theme/node/statistics.ts`）按上游 astro-theme-pure 的 Astro Pure 口径计算阅读时长：去除 Markdown 语法后，CJK 字符按字计数，其余文本按空白分词计数，以 **200 词/分钟** 向上取整。
-
-在站点 `site.config.ts` 中启用：
+主题直接使用 Valaxy 原生 `statistics` 统计阅读时长与字数，不再维护自定义统计钩子。站点在 `site.config.ts` 中启用后，Valaxy 会基于原始 Markdown 文本统计中英文数量并写入 `readingTime` / `wordCount`，主题读取 `readingTime` 显示在文章元信息中（`X min`）。
 
 ```ts
 export default defineSiteConfig({
   statistics: {
     enable: true,
+    // 可选：调整中英文每分钟阅读速度，使结果更接近旧站口径
+    readTime: {
+      speed: {
+        cn: 200,
+        en: 200,
+      },
+    },
   },
 })
 ```
 
 - 文章 frontmatter 显式写了 `readingTime` / `wordCount` 时优先保留。
-- 站点 `statistics.readTime.speed` 对主题页面不再生效。
-- 阅读时长显示在文章元信息中（`X min`）。
+- 统计口径基于原始 Markdown 文本（包含语法符号），与旧站去除 Markdown 后的口径可能相差 1~2 分钟。
 
 ## 右侧目录与移动端抽屉
 
-- 桌面端（`>= 768px`）文章页右侧显示粘性目录，随滚动高亮当前标题；目录通过 Valaxy 核心 `useOutline()` 生成，会自动按当前 CSS i18n 语言过滤其他语言容器内的标题。
+- 桌面端（`>= 768px`）文章页右侧显示粘性目录，随滚动高亮当前标题，并以左侧进度条显示各章节的阅读进度；目录通过 Valaxy 核心 `useOutline()` 生成，会自动按当前 CSS i18n 语言过滤其他语言容器内的标题。
 - 移动端（`< 768px`）在文章页与使用 `ValaxyMain` 的自定义页面中，滚动超过 `300px` 后显示右下角目录按钮，点击打开右侧抽屉。
 - 抽屉支持遮罩点击关闭、`Esc` 关闭、关闭按钮、点击目录项后关闭并平滑滚动、打开时锁定页面滚动、路由切换与窗口放大到桌面断点时自动关闭。
 

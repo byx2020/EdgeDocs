@@ -42,7 +42,7 @@ pnpm --dir demo exec valaxy build --ssg --output dist-verify-<n>
 
 ## 发版流程
 
-1. 修改 `theme/package.json` 的版本号（当前 `0.1.9`）。
+1. 修改 `theme/package.json` 的版本号（当前 `0.1.10`）。
 2. 运行 `pnpm lint && pnpm test && pnpm typecheck`，并确认 `pnpm build` 通过。
 3. 执行 `pnpm pack:theme`，生成 `artifacts/valaxy-theme-pure-<version>.tgz`。
 4. 提交并推送仓库（提交信息使用简体中文）。
