@@ -27,11 +27,11 @@ export default defineSiteConfig({
 
 ## 右侧目录与移动端抽屉
 
-- 桌面端（`>= 768px`）文章页右侧显示粘性目录，随滚动高亮当前标题，并以左侧进度条显示各章节的阅读进度；目录通过 Valaxy 核心 `useOutline()` 生成，会自动按当前 CSS i18n 语言过滤其他语言容器内的标题。
+- 桌面端（`>= 768px`）文章页右侧显示粘性目录，样式对齐上游 astro-theme-pure：不再绘制整条左侧轨道线，而是每个章节独立 2px 竖条，随该章节进入视口按比例填充；当前可视章节使用主题主色（进度 90% 内随滚动增长），已读完章节回退为 `--pure-input` 浅灰，未读章节不显示。当前视口覆盖的连续章节会合并为一组 `--pure-muted` 圆角高亮（组首/组尾 1rem 圆角、主色 500 字重），条目为 16px/24px、左右 12px 内边距与左侧 8px 外边距。目录通过 Valaxy 核心 `useOutline()` 生成，会自动按当前 CSS i18n 语言过滤其他语言容器内的标题。
 - 移动端（`< 768px`）在文章页与使用 `ValaxyMain` 的自定义页面中，滚动超过 `300px` 后显示右下角目录按钮，点击打开右侧抽屉。
 - 抽屉支持遮罩点击关闭、`Esc` 关闭、关闭按钮、点击目录项后关闭并平滑滚动、打开时锁定页面滚动、路由切换与窗口放大到桌面断点时自动关闭。
 
-自定义 `.vue` 页面可复用 `PureTOCDrawer`：
+自定义 `.vue` 页面可复用 `PureTOC` 与 `PureTOCDrawer`：
 
 ```vue
 <script setup lang="ts">
@@ -41,19 +41,18 @@ const { headers } = useOutline()
 </script>
 
 <template>
+  <aside>
+    <PureTOC :headers="headers" />
+  </aside>
   <PureTOCDrawer :enabled="headers.length > 0">
     <template #default="{ close }">
-      <ul class="doc-toc-list">
-        <li v-for="item in headers" :key="item.link">
-          <a :href="item.link" @click="close">{{ item.title }}</a>
-        </li>
-      </ul>
+      <PureTOC :headers="headers" :show-title="false" @select="close" />
     </template>
   </PureTOCDrawer>
 </template>
 ```
 
-> `useOutline()` 返回 `{ headers }`，每一项包含 `title`、`link`、`level` 以及可选的 `children`；`PureTOCDrawer` 的默认插槽也会透传 `{ close, headers }`。
+> `useOutline()` 返回 `{ headers }`，每一项包含 `title`、`link`、`level` 以及可选的 `children`；`PureTOC` 也接受只含 `title` / `link` / `level` 的静态数组（类型 `PureTocHeader`，例如自定义页面手写的标题清单），`PureTOCDrawer` 的默认插槽会透传 `{ close, headers }`。
 
 ## 封面模糊渐隐与返回顶部
 

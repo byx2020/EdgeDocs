@@ -15,7 +15,7 @@ description: 'Valaxy Theme Pure 提供的页面路由、布局结构、自定义
 | `/tags`、`/tags/:tag` | `pages/tags/index.vue`、`pages/tags/[tag].vue` | 标签云与标签文章列表；各标签路由需站点注入 SSG 路由 |
 | `/search` | `pages/search/index.vue` | 基于 Valaxy `useFuseSearch` 的全文搜索 |
 | 404 | `pages/404.md` + `layouts/404.vue` | 404 页面与布局 |
-| 文章页 | `layouts/post.vue` + `components/ValaxyMain.vue` | 封面（`heroImage`）、元信息、标题、摘要、文章过期提示（`PureMdTimeWarning`，按 `updated` / `date` 与可配置的 `time_warning` 阈值显示）、右侧目录、移动端目录抽屉、正文、版权框、上下篇与评论 |
+| 文章页 | `layouts/post.vue` + `components/ValaxyMain.vue` | 封面（`heroImage`）、元信息、标题、摘要、文章过期提示（`PureMdTimeWarning`，按 `updated` / `date` 与可配置的 `time_warning` 阈值显示）、右侧目录（`PureTOC`，对齐上游的章节进度条与圆角高亮）、移动端目录抽屉、正文、版权框、上下篇与评论 |
 | 外壳布局 | `layouts/default.vue`、`layouts/posts.vue`、`layouts/home.vue` | 顶栏、页脚与页面内容壳子 |
 
 ::: tip 单语言站点

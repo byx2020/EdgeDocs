@@ -52,7 +52,7 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 ### 移动端目录按钮不出现？
 
 - 目录按钮仅在窄屏（`< 768px`）且页面滚动超过 `300px` 后出现。
-- 页面需要有可提取的标题（`useOutline`）；自定义页面需要显式接入 `PureTOCDrawer`。
+- 页面需要有可提取的标题（`useOutline`）；自定义 `.vue` 页面可向 `PureTOC` 传入 `headers`，并用 `PureTOCDrawer` 包裹移动端目录抽屉。
 
 ### 文章页返回按钮样式不合适？
 
