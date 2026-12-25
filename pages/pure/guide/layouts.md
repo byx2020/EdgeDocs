@@ -1,6 +1,6 @@
 ---
 title: '页面与布局'
-description: 'Valaxy Theme Pure 提供的页面路由、布局结构、自定义页面标题与 SSG 路由注入。'
+description: 'Valaxy Theme Pure 提供的页面路由、布局结构、自定义页面标题、内容组件与 SSG 路由注入。'
 ---
 
 ## 主题提供的页面
@@ -64,6 +64,136 @@ usePageTitle('关于')
 `PurePageInfo` 按当前页面 path 显示 Waline 浏览数与评论数，并将「评论」链接锚定到 `PureComment` 的 `#waline` 根元素；行为与配置说明见[评论（Waline）](/pure/guide/comments)。
 
 如果页面正文使用 `.markdown-body` 排版，请把 `<PureComment />` 放在 `.markdown-body` 容器之外（与旧站 `not-prose` 评论区一致），避免正文的段落、图片与链接样式影响评论组件。
+
+### 时间轴（`PureTimeline`）
+
+主题内置对齐上游 astro-pure `Timeline` 的时间轴组件，适合网站历史、友链历史等按日期排列的内容。向 `events` 传入 `{ date, content }` 数组即可，`content` 支持 HTML：
+
+```ts
+const timeline = [
+  { date: '2020-05-02', content: '网站诞生，基于 <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> 框架构建' },
+]
+```
+
+```vue
+<PureTimeline :events="timeline" />
+```
+
+- 布局：桌面端每行左侧为 82px 最小宽度的等宽右对齐日期列，右侧为内容；`< 640px` 时日期变为浅色胶囊并叠在内容上方。
+- 节点与连线：每个节点为 2px 描边的圆形，鼠标悬停时放大到 1.25 倍；除最后一项外由 4px 竖线连接下一节点。
+- 配色：圆形描边与正文使用 `--pure-muted-foreground`，连线使用 `--pure-border`，内容链接为 `--pure-foreground` 并在悬停时变为 `--pure-primary`，移动端日期胶囊底色为 `--pure-primary-foreground`，亮/暗色自动切换。
+
+## 内容组件
+
+主题内置一组对齐上游 astro-pure `User Components` 的 Vue 内容组件，可直接在 Markdown 与自定义 `.vue` 页面中使用（自动导入，无需手动 import），不依赖 MDX。组件样式使用 scoped CSS 与 `--pure-*` 变量，自动适配亮色与暗色。
+
+```md
+<PureCard heading="Lorem ipsum" subheading="Lorem ipsum dolor sit amet." date="August 2021">
+
+卡片正文支持 **Markdown**。
+
+</PureCard>
+
+<PureCollapse title="折叠面板">
+
+折叠内容，展开后可再次点击标题收起。
+
+</PureCollapse>
+
+<PureAside type="tip">
+
+支持 Markdown、列表与代码块。
+
+</PureAside>
+
+<PureSteps>
+
+1. 第一步
+2. 第二步
+3. 第三步
+
+</PureSteps>
+
+<PureButton title="简单按钮" />
+<PureButton as="a" href="#top" title="链接样式" variant="ahead" />
+<PureSpoiler>隐藏内容</PureSpoiler>
+<PureFormattedDate date="2021-08-01" :date-time-options="{ month: 'short' }" />
+```
+
+标签页、卡片列表与二维码：
+
+```md
+<PureTabs>
+
+<PureTabItem label="恒星">
+
+天狼星、织女星、参宿四
+
+</PureTabItem>
+
+<PureTabItem label="卫星">
+
+木卫一、木卫二、木卫三
+
+</PureTabItem>
+
+</PureTabs>
+
+<PureCardList title="一个列表" :list="cardList" />
+
+<PureCardList title="折叠列表" :list="cardList" collapse />
+
+<PureQRCode content="https://www.byx2020.com/" class="max-w-44 rounded-lg border bg-muted p-3" />
+```
+
+其中 `cardList` 可在页面的 `<script setup>` 中定义，例如：
+
+```ts
+const cardList = [
+  { title: 'Lorem ipsum', link: '#card' },
+  { title: 'Dolor sit amet', children: [{ title: 'Vidit suscipit', link: '#' }] },
+]
+```
+
+| 组件 | 用途 | 主要属性 / 插槽 |
+| --- | --- | --- |
+| `PureCard` | 卡片容器，带 `href` 时显示悬停边框与阴影 | `heading`、`subheading`、`date`、`href`、`as`；默认插槽 |
+| `PureCollapse` | 可折叠面板 | `title`、`open`（支持 `v-model:open`）；默认插槽、`#before` |
+| `PureTabs` / `PureTabItem` | 标签页；`PureTabItem` 通过 `label` 提供标签标题 | `PureTabs`：`defaultIndex`、`label`；`PureTabItem`：`label`（必填）；默认插槽 |
+| `PureAside` | 侧边提示框 | `type`（`note` / `tip` / `caution` / `danger`）、`title`；默认插槽 |
+| `PureSteps` | 带编号圆点与竖向连线的步骤列表 | 默认插槽内放一个 Markdown 有序列表 |
+| `PureCardList` | 数据驱动卡片列表，支持嵌套子项与折叠模式 | `title`、`list`（`{ title, link?, children? }[]`）、`collapse` |
+| `PureButton` | 按钮 / 链接，带箭头动画 | `title`、`href`、`variant`（`button` / `pill` / `back` / `ahead`）、`as`；默认插槽、`#before`、`#after` |
+| `PureSpoiler` | 悬停显示的剧透文本 | `as`；默认插槽 |
+| `PureLabel` | 居中对齐的图标 / 文字标签 | `title`、`href`、`as`；`#icon`、默认插槽 |
+| `PureFormattedDate` | 格式化日期（`<time>`） | `date`、`dateTimeOptions`、`locale`；未传 `locale` 时使用站点语言 |
+| `PureQRCode` | 客户端生成二维码图片 | `content`（缺省当前页面链接）、`width`（默认 `176`）、`margin`（默认 `1`）；`class` 等属性透传到根元素 |
+
+写法要点：
+
+- **Markdown 中的组件标签保持单行**（属性写在同一行）；多行标签会被 Vue 模板编译器判定为非法结束标签。
+- 容器组件内包含 Markdown 内容时，在开始与结束标签前后各留一个空行；`<template #before>` 等具名插槽同样需要空行分隔。
+- 组件默认不包裹 `<p>`，连续多个组件会按行内流排布；需要横向排列时可自行用 `<div style="display: flex; gap: 0.5rem">` 包裹。
+- `PureTabs` 的标签标题来自 `PureTabItem` 的 `label`，请保持标签名称在同一个标签页组内唯一；支持点击与 `←` / `→` / `Home` / `End` 键盘切换，未激活面板设置为 `display: none`。
+- `PureQRCode` 在浏览器挂载后生成图片，SSG 输出阶段为等尺寸占位；传入 `content` 时按该内容生成，否则使用当前页面完整链接。
+
+与上游实现的合理差异：
+
+- 交互组件使用 Vue 状态与原生 `<button>` / `aria-expanded` 实现，替代上游自定义元素与内联脚本；折叠内容收起时带 `inert`，内部链接不可聚焦。
+- `PureTabs` 使用 `provide/inject` 与插槽驱动，未实现上游 Starlight 的 `syncKey` 跨页签同步与本地存储恢复脚本；默认从第一个标签开始，可通过 `defaultIndex` 指定初始项。
+- `PureSteps` 直接包装 Markdown 有序列表并绘制编号，不依赖 rehype 插件，编号固定从 1 开始（不读取 `start` 属性）。
+- `PureCardList` 递归渲染 `children` 子列表并用 CSS 列表标记替代上游递归组件，`collapse` 模式复用 `PureCollapse`。
+- `PureQRCode` 复用主题已有的 `qrcode` 依赖在客户端生成 PNG，不加载外部 CDN 脚本；图片 `alt` 使用「二维码：内容」。
+- `PureCard`、`PureCollapse`、`PureAside` 为插槽内容重置首尾外边距，避免与 `.markdown-body` 段落间距叠加；不引入额外运行时依赖或外部脚本。
+
+### 原生能力与其他组件
+
+- **图标（Icon）**：不单独提供 `PureIcon`，直接使用 Valaxy 集成的 UnoCSS 图标类，如 `<i class="i-ri-information-line" />`；站点配置中的 `social[].icon`、项目图标等也使用 `i-ri-*` / `i-simple-icons-*` 类名。
+- **图片放大（MediumZoom）**：使用 Valaxy 原生 `siteConfig.mediumZoom`，无需额外组件或脚本。例如在 `site.config.ts` 中配置 `{ enable: true, selector: '.markdown-body img:not(.no-zoom)', options: { background: 'hsl(var(--pure-background) / 0.9)' } }`。
+- **MDX Repl**：使用 Valaxy 原生 `demo` 代码块（围栏语言写 `demo`，内容为自动注册的 Vue 组件名）展示交互与源码，见「在 Markdown 中使用 Vue」。
+- **暂不内置**：`GithubCard` 与 `LinkPreview` 依赖运行时请求 GitHub API 或构建期抓取 Open Graph 数据，在纯静态站点中会引入限流与构建期网络依赖，主题暂不提供；确有需要时可在站点侧用 Vue 组件自行封装。
+
+完整预览见主题仓库 `demo/pages/posts/components.md`。
 
 ## SSG 路由注入
 
