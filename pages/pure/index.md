@@ -8,7 +8,7 @@ comment: false
 
 **Valaxy Theme Pure** 是面向 [Valaxy](https://valaxy.site) 的 Pure 风格主题，视觉与阅读体验参考上游 [astro-theme-pure](https://github.com/cworld1/astro-theme-pure)：紫色主题色、系统字体栈、极简单栏 + 文章右侧目录、移动端目录抽屉、Pure 风格的 Markdown 排版与阅读时长；当前 [www.byx2020.com](https://www.byx2020.com/) 即基于本主题构建。
 
-- 当前主题版本：`valaxy-theme-pure@0.1.10`（改用 Valaxy 原生 `statistics` 阅读时长与字数，新增目录分段阅读进度、返回顶部阅读百分比与封面模糊背景滚动渐隐）
+- 当前主题版本：`valaxy-theme-pure@0.1.11`（新增时间轴与内容组件、页面浏览/评论信息栏、Waline 评论区主题样式与评论者 UA 标签；改用 Valaxy 原生 `statistics` 阅读时长与字数，并支持目录分段阅读进度、返回顶部阅读百分比与封面模糊背景滚动渐隐）
 - 当前开发基线：Valaxy `1.7.1`（peer 依赖 `>=1.0.0-rc.11 <2`）
 - 仓库地址：[byx2020/Valaxy-Theme-Pure](https://github.com/byx2020/Valaxy-Theme-Pure)
 - 线上示例：[www.byx2020.com](https://www.byx2020.com/)
