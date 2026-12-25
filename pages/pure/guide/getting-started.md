@@ -39,7 +39,7 @@ export default defineValaxyConfig({
 | `site.config.ts` | 站点身份与通用设置：标题、描述、URL、语言、时区、作者、社交链接、搜索、评论、统计、MediumZoom、代码折叠阈值等 |
 | `theme.config.ts` | 主题专属设置：主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 路由（`defineThemeConfig`） |
 | `valaxy.config.ts` | 启用主题 `theme: 'pure'`，以及框架配置：`features`、`markdown`、`addons` 等 |
-| `vite.config.ts` | 可选：额外的 Vite 插件或构建参数。分页与标签路由已由主题自动注入，一般保持空配置即可 |
+| `vite.config.ts` | 可选：额外的 Vite 插件或构建参数。主题默认注入分页与标签路由，一般保持空配置即可；在此自定义 `ssgOptions.includedRoutes` 会覆盖主题默认值 |
 
 一个带站点身份与主题配置的最小示例：
 

@@ -197,21 +197,22 @@ const cardList = [
 
 完整预览见主题仓库 `demo/pages/posts/components.md`。
 
-## SSG 动态路由（自动注入）
+## SSG 动态路由（主题默认 + 可覆盖）
 
-主题提供动态路由 `/posts/[page]` 与 `/tags/[tag]`。使用 `valaxy build --ssg` 时，主题会在自身的 `theme/valaxy.config.ts` 中向 Vite 的 `ssgOptions.includedRoutes` 注入分页路由与标签路由，**站点无需再手写 `vite.config.ts`**：
+主题提供动态路由 `/posts/[page]` 与 `/tags/[tag]`。使用 `valaxy build --ssg` 时，主题通过主题根 `vite.config.ts` 提供默认的 `ssgOptions.includedRoutes`，自动注入分页路由与编码后的标签路由，**站点无需再手写 `vite.config.ts`**：
 
 - 过滤掉包含 `:` 或 `*` 的动态路由；
-- 按站点 `pageSize`（`site.config.ts` 的 `pageSize`，默认 `10`）计算总页数，从第 2 页开始注入 `/posts/<n>`；
-- 遍历 `pages/posts/**/*.md` 的 frontmatter `tags`（支持行内数组、块列表与单值，跳过 `draft: true`），为每个标签注入 `/tags/<tag>`；
-- 追加 `themeConfig.ssg.extraRoutes` 中的站点自定义路由并去重。
+- 按站点 `pageSize`（`site.config.ts` 的 `pageSize`，Valaxy 默认 `7`）计算总页数，从第 2 页开始注入 `/posts/<n>`；
+- 在 SSG 回调执行时读取 Valaxy 路由记录中已发布文章的 `meta.frontmatter.tags`（草稿/发布策略与 frontmatter 解析由 Valaxy 统一处理），按标签去重排序后注入编码后的 `/tags/<tag>`；
+- 追加 `themeConfig.ssg.extraRoutes` 中的站点自定义路由并去重；
+- 含 `/`、`\`、`.`、`..` 的标签无法作为单个静态路由段安全写入产物，不生成对应静态页；其余特殊字符通过 `encodeURIComponent` 处理。
 
 相关配置位于 `theme.config.ts`：
 
 | 字段 | 默认 | 说明 |
 | --- | --- | --- |
-| `ssg.enable` | `true` | 设为 `false` 关闭自动注入，由站点自行接管全部 SSG 路由 |
-| `ssg.extraRoutes` | `[]` | 额外需要预渲染的站点路由（如 `/series/1`、自定义动态路由） |
+| `ssg.enable` | `true` | 设为 `false` 后主题不提供默认 `includedRoutes`，由站点自行接管全部 SSG 路由 |
+| `ssg.extraRoutes` | `[]` | 在主题自动路由基础上追加需要预渲染的站点路由（如 `/series/1`、自定义动态路由） |
 
 ```ts
 // theme.config.ts
@@ -225,17 +226,17 @@ export default defineThemeConfig({
 })
 ```
 
-只有需要完全自定义 SSG 路由时才需要关闭自动注入，并在 `valaxy.config.ts` 中编写：
+只有需要完全自定义 SSG 路由时才需要自己编写 `includedRoutes`（建议同时设置 `ssg.enable: false` 表明已接管）。站点在 `vite.config.ts` 或 `valaxy.config.ts` 的 `vite.ssgOptions.includedRoutes` 中提供的函数会覆盖主题默认值，不会被主题静默替换：
 
 ```ts
-// valaxy.config.ts
+// valaxy.config.ts（或 vite.config.ts 的 ssgOptions）
 import { defineValaxyConfig } from 'valaxy'
 
 export default defineValaxyConfig({
   theme: 'pure',
   vite: {
     ssgOptions: {
-      includedRoutes(routes) {
+      includedRoutes(routes, routeRecords) {
         const result = routes.filter(route => !route.includes(':') && !route.includes('*'))
         // 追加站点自己的动态路由
         return result
@@ -246,10 +247,10 @@ export default defineValaxyConfig({
 ```
 
 ::: tip
-`theme.config.ts` 的 `ssg.extraRoutes` 会在主题自动注入的分页与标签路由基础上追加，通常只需使用它，无需关闭 `ssg.enable`。
+`theme.config.ts` 的 `ssg.extraRoutes` 会在主题自动注入的分页与标签路由基础上追加，通常只需使用它；自定义 `includedRoutes` 会整体替换主题默认路由（而不是叠加），升级前在 `vite.config.ts` 中已有自定义路由注入的站点无需删除原有逻辑，它会继续生效。
 :::
 
-示例站点的 `vite.config.ts` 保持 `defineConfig({})` 即可，完整的路由生成实现见主题源码 `theme/node/ssg.ts`。
+示例站点的 `vite.config.ts` 保持 `defineConfig({})` 即可，默认路由生成实现见主题源码 `theme/node/ssg.ts` 与主题根 `vite.config.ts`。
 
 ## 页面级隐藏
 

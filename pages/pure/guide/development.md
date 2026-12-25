@@ -12,12 +12,13 @@ scripts/  主题初始化脚本
 tests/    单元测试
 ```
 
-- `theme/` 是实际发布的主题包，包含 `components/`、`composables/`、`layouts/`、`pages/`、`styles/`、`locales/`、`node/`、`utils/`、`types/` 与 `valaxy.config.ts`。
+- `theme/` 是实际发布的主题包，包含 `components/`、`composables/`、`layouts/`、`pages/`、`styles/`、`locales/`、`node/`、`utils/`、`types/` 与 `valaxy.config.ts`、`vite.config.ts`。
   - `theme/types/index.d.ts`：`ThemeConfig`、`ThemeUserConfig` 与各配置字段类型；
   - `theme/node/config.ts`：主题默认配置 `defaultThemeConfig` 与 `defineThemeConfig`；
-  - `theme/node/ssg.ts`：扫描文章标签并按 `pageSize` 自动生成 SSG 分页与标签路由；
-  - `theme/node/index.ts`：`themePlugin`（注入 SCSS 主色变量）与 `generateSafelist`（导航、页脚、首页与站点社交图标 safelist）；
-  - `theme/utils/color.ts`：解析 `colors` 为 `--pure-*` HSL 通道并自动推导暗色主色；
+  - `theme/node/ssg.ts`：基于 SSG 路由记录中的已发布文章标签，按 `pageSize` 生成分页与编码后的标签路由，并支持站点自定义覆盖；
+  - `theme/vite.config.ts`：承接 `theme/node/ssg.ts` 生成的默认 `ssgOptions.includedRoutes`，使站点 `vite.config.ts` 的同名配置可覆盖主题默认值；
+  - `theme/node/index.ts`：`themePlugin`（向 Valaxy 核心 palette 注入归一化后的 SCSS 主色变量）与 `generateSafelist`（导航、页脚、首页与站点社交图标 safelist）；
+  - `theme/utils/color.ts`：解析 `colors` 为 `--pure-*` HSL 通道、自动推导暗色主色，并归一化十六进制颜色供 Sass 与 `theme-color` 使用；
   - `theme/locales/`：`zh-CN.yml`、`en.yml` 中的主题界面文案（`pure.*`），站点可通过 `locales/` 覆盖。
 - `demo/` 以 workspace 方式直接消费主题源码，修改主题后可立即预览；其 `site.config.ts`、`theme.config.ts`、`valaxy.config.ts` 与 `vite.config.ts` 是配置方式的完整示例。
 - 正式主题文档维护在 [docs.byx2020.com/pure/](https://docs.byx2020.com/pure/)，源码位于 [EdgeDocs](https://github.com/byx2020/EdgeDocs) 仓库；主题仓库不再内置文档站。
@@ -51,7 +52,7 @@ pnpm --dir demo exec valaxy build --ssg --output dist-verify-<n>
 
 主题 npm 包通过 **npm Trusted Publishing（受信任的发布者 / OIDC）** 发布。npm 包设置中已绑定发布者：GitHub Actions、仓库 `byx2020/Valaxy-Theme-Pure`、工作流 `release.yml`（允许 `npm publish` 与 `npm stage publish`）；仓库不再保存 npm 发布 token。
 
-1. 修改 `theme/package.json` 的版本号（当前 `0.2.0`）。
+1. 修改 `theme/package.json` 的版本号（当前 `0.2.1`）。
 2. 运行 `pnpm lint && pnpm test && pnpm typecheck`，并确认 `pnpm build` 通过。
 3. 以简体中文提交信息提交并推送仓库。
 4. 触发 Release 工作流：推送版本标签（`git tag v<version> && git push origin v<version>`），或在 GitHub Actions 的 **Release** 工作流中点击 **Run workflow**。

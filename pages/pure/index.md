@@ -8,13 +8,13 @@ comment: false
 
 **Valaxy Theme Pure** 是面向 [Valaxy](https://valaxy.site) 的 Pure 风格主题，视觉与阅读体验参考上游 [astro-theme-pure](https://github.com/cworld1/astro-theme-pure)：紫色主题色、系统字体栈、极简单栏 + 文章右侧目录、移动端目录抽屉、Pure 风格的 Markdown 排版与阅读时长；当前 [www.byx2020.com](https://www.byx2020.com/) 即基于本主题构建。
 
-- 当前主题版本：`valaxy-theme-pure@0.2.0`（配置集中化版本：主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 路由全部集中到站点根目录的 `site.config.ts`、`theme.config.ts`、`valaxy.config.ts`（可选 `vite.config.ts`），无需修改组件或源码；新增内置中英文界面文案、自动注入 SSG 分页与标签路由、主题色自动推导暗色主色、页脚备案信息与社交回退）
+- 当前主题版本：`valaxy-theme-pure@0.2.1`（配置集中化版本：主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 路由全部集中到站点根目录的 `site.config.ts`、`theme.config.ts`、`valaxy.config.ts`（可选 `vite.config.ts`），无需修改组件或源码；新增内置中英文界面文案、默认注入 SSG 分页与标签路由、主题色自动推导暗色主色、页脚备案信息与社交回退；0.2.1 修正自定义主色在 `--va-c-*` / `--pure-c-*` 与正文链接上的生效范围、SSG 路由优先级与标签编码/社交空数组语义）
 - 当前开发基线：Valaxy `1.7.1`（peer 依赖 `>=1.0.0-rc.11 <2`）
 - 仓库地址：[byx2020/Valaxy-Theme-Pure](https://github.com/byx2020/Valaxy-Theme-Pure)
 - 线上示例：[www.byx2020.com](https://www.byx2020.com/)
 
 ::: tip 配置优先与站点/主题分工
-站点的身份与通用设置写在 `site.config.ts`，主题专属可调项写在 `theme.config.ts`（或 `valaxy.config.ts` 的 `themeConfig`），框架能力写在 `valaxy.config.ts`；文章和自定义页面放在使用方站点仓库。主题只负责布局、组件、样式、SEO 补充与渲染逻辑，保持可复用，并且分页与标签路由由主题自动注入，站点 `vite.config.ts` 通常保持空配置即可。
+站点的身份与通用设置写在 `site.config.ts`，主题专属可调项写在 `theme.config.ts`（或 `valaxy.config.ts` 的 `themeConfig`），框架能力写在 `valaxy.config.ts`；文章和自定义页面放在使用方站点仓库。主题只负责布局、组件、样式、SEO 补充与渲染逻辑，保持可复用，并且分页与标签路由由主题默认注入，站点 `vite.config.ts` 通常保持空配置即可；站点自定义 `ssgOptions.includedRoutes` 会覆盖主题默认值。
 :::
 
 ## 文档导航
@@ -45,13 +45,13 @@ comment: false
 ## 特性一览
 
 - **配置集中化**：站点级 `site.config.ts`、主题级 `theme.config.ts`（`defineThemeConfig`，主题提供带默认值的 `ThemeConfig`）、框架级 `valaxy.config.ts` 与可选 `vite.config.ts`；导航、页脚、首页、主题色、目录、版权分享、界面开关与 SSG 路由均可在配置中完成，无需改动主题源码。
-- **页面**：首页（`themeConfig.home` 配置驱动，社交图标留空回退站点 `social`）、文章列表与分页、按年归档、标签云与标签文章、Fuse 全文搜索、404；关于/友链/条款等自定义页面放在站点仓库，复用主题外壳、页面标题、返回按钮目标、`PureTOC` 目录与移动端目录抽屉。
+- **页面**：首页（`themeConfig.home` 配置驱动，社交图标未配置时回退站点 `social`，显式 `[]` 可关闭）、文章列表与分页、按年归档、标签云与标签文章、Fuse 全文搜索、404；关于/友链/条款等自定义页面放在站点仓库，复用主题外壳、页面标题、返回按钮目标、`PureTOC` 目录与移动端目录抽屉。
 - **文章**：`heroImage` 封面（模糊背景随滚动分三段渐隐）、日期/更新日期/阅读时长/语言/标签元信息、文章过期提示（`PureMdTimeWarning`，基准取 `updated` 回退 `date`，阈值可用 `siteConfig.frontmatter.time_warning` 与单篇 `time_warning` 配置）、右侧粘性目录（`PureTOC`，对齐上游的章节进度条与当前章节圆角高亮，标题与开关可配置）、移动端目录抽屉、版权框（复制链接/二维码/微博/X/Bluesky，平台可配置，协议自动按站点 license 生成）、上下篇与 Waline 评论；页面滚动后返回顶部按钮显示阅读百分比。
 - **Markdown**：Valaxy 原生 Shiki 双主题、KaTeX、代码复制、medium-zoom、交互式 Vue 演示容器（`demo` 代码块），叠加 Pure 风格引用块、2px 网格表格、行内代码换行、图片无阴影、外链 `↗`、长代码块折叠。
 - **视觉细节**：主题主色支持 `#hex` / `rgb()` / `hsl()` 并自动推导暗色主色；首页社交图标支持内置自绘 `custom:*` 图标与 `scale` 视觉高度归一；首页与文章页按钮统一为可见边框与悬停反馈；日期统一为 `YYYY/MM/DD` 与「发布于 / 更新于」文案；页脚显示「© 起始年 - 当前年 + 站点图标 + 作者名」与「由 Valaxy vX 驱动 | 主题 - Pure vY」（版本号分别读取当前依赖，链接使用主题强调色；桌面端宽度足够时并排单行，窄屏居中换行），支持 ICP 与公安备案号。
-- **国际化**：CSS i18n（`::: zh-CN` / `::: en`）、目录按语言过滤、`useLocaleTitle` 解析本地化标题；主题界面文案全部走 `vue-i18n` 的 `pure.*` 键，站点可在 `locales/` 中覆盖，组件不再硬编码中文。
+- **国际化**：CSS i18n（`::: zh-CN` / `::: en`）、目录按语言过滤、`useLocaleTitle` 解析本地化标题；主题界面文案全部走 `vue-i18n` 的 `pure.*` 键，内置 `zh-CN` 与 `en` 两套语言包，站点可在 `locales/` 中覆盖或补齐其他语言，组件不再硬编码中文。
 - **SEO 与分享**：沿用 Valaxy 核心 title / description / canonical / Open Graph / Twitter Card，补充 `.vue` 页面标题、`heroImage` 分享图映射与 `theme-color`。
-- **SSG 就绪**：主题自动向 `ssgOptions.includedRoutes` 注入分页 `/posts/<page>` 与标签 `/tags/<tag>` 路由，支持 `ssg.extraRoutes` 追加自定义路由，站点 `vite.config.ts` 无需手写路由注入代码。
+- **SSG 就绪**：主题默认注入分页 `/posts/<page>` 与编码后的标签 `/tags/<tag>` 路由，支持 `ssg.extraRoutes` 追加自定义路由；站点在 `vite.config.ts` 或 `valaxy.config.ts` 中自定义 `ssgOptions.includedRoutes` 时会覆盖主题默认值，不会被静默替换。
 
 ## 相关链接
 

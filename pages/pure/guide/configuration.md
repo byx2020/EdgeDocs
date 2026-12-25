@@ -12,7 +12,7 @@ description: 'Valaxy Theme Pure 的配置入口与 ThemeConfig 字段：主题�
 | `site.config.ts` | 站点身份与通用设置：标题、描述、URL、语言、时区、作者、头像、社交链接、搜索、评论、统计、MediumZoom 等（Valaxy 原生 `defineSiteConfig`） | 推荐 |
 | `theme.config.ts` | Pure 主题专属配置：主题色、导航、页脚、首页内容、目录、文章行为、界面开关、SSG 动态路由（`defineThemeConfig` / `ThemeConfig`） | 推荐 |
 | `valaxy.config.ts` | 启用主题 `theme: 'pure'`，以及框架能力：`features`、`markdown`、`addons` 等（Valaxy 原生 `defineValaxyConfig`）；也可以在此写 `themeConfig` | 必需 |
-| `vite.config.ts` | 可选的 Vite 插件或构建参数；分页与标签路由已由主题自动注入，一般无需配置 | 可选 |
+| `vite.config.ts` | 可选的 Vite 插件或构建参数；主题默认提供 SSG 分页与标签路由，通常无需配置。若在此自定义 `ssgOptions.includedRoutes`，会覆盖主题默认注入 | 可选 |
 
 主题自带默认配置（`theme/node/config.ts` 的 `defaultThemeConfig`）。站点只需在 `theme.config.ts` 中覆盖需要修改的字段，未填写的字段使用默认值；数组字段（`nav`、`footer.social`、`home.projects.items` 等）会整体替换默认数组。站点根目录的 `theme.config.ts` 由 Valaxy 原生读取并优先于 `valaxy.config.ts` 中的 `themeConfig`。
 
@@ -68,7 +68,7 @@ export default defineValaxyConfig({
 
 ## 主题配色 `colors`
 
-`theme.config.ts` 的 `colors` 支持亮/暗两套主色与主色上的前景色，主题会自动转换成 `--pure-primary-light`、`--pure-primary-dark` 等 CSS 变量并在 `.pure-app` 上注入。
+`theme.config.ts` 的 `colors` 支持亮/暗两套主色与主色上的前景色。主题会把颜色解析为 HSL 通道注入 `.pure-app`，并在同一元素重新声明 `--va-c-*`、`--pure-c-*` 与 `--un-prose-links` 等派生变量，因此正文链接、目录、代码块、按钮、标签与页脚强调色都会随 `colors.primary` 变化；同时会将颜色归一化为十六进制传给 Valaxy 核心 palette（`hsl()` 等写法也可正常参与 Sass 编译）。
 
 | 字段 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
@@ -102,7 +102,8 @@ export default defineThemeConfig({
 | `nav[].target` | `'_self' \| '_blank'` | 外链默认 `_blank` | 外链打开方式；仅对外链生效，站内路由始终使用 `RouterLink` |
 | `header.search` | `boolean \| 'auto'` | `'auto'` | 顶栏搜索入口：`'auto'` 跟随 `site.config.ts` 的 `search.enable`，也可强制显示或隐藏 |
 
-- 站内 `link` 使用 `RouterLink` 无刷新跳转；外部链接渲染为 `<a>`，默认新标签页打开并附带 `rel="noopener noreferrer"`。
+- 站内 `link` 使用 `RouterLink` 无刷新跳转；外部链接渲染为 `<a>`，默认新标签页打开并附带 `rel="noopener noreferrer"`；需要当前页打开时设置 `target: '_self'`。
+- `header.search` 默认为 `'auto'`，在站点未启用 `search.enable` 时隐藏顶栏搜索入口；从 0.2.0 之前版本升级、仍希望始终显示搜索图标的站点可设为 `true`。
 - 顶栏搜索入口的本地化文案与无障碍标签来自主题语言包（`pure.header.*`），可在站点 `locales/` 中覆盖，见[国际化与本地化](/pure/guide/i18n)。
 
 ```ts
@@ -125,7 +126,7 @@ export default defineThemeConfig({
 | --- | --- | --- | --- |
 | `footer.since` | `number` | `2020` | 版权起始年份；版权行显示「© 起始年 - 当前年 + 站点 favicon 品牌图标 + `siteConfig.author.name`」 |
 | `footer.powered` | `boolean` | `true` | 是否显示框架与主题署名，文案为「由 Valaxy vX 驱动 \| 主题 - Pure vY」；版本号自动读取当前 Valaxy 与主题版本，链接使用主题强调色 |
-| `footer.social` | `{ name, link, icon }[]` | `[]` | 页脚社交链接（Iconify 类名）；**留空时回退** `site.config.ts` 的 `social` |
+| `footer.social` | `{ name, link, icon }[]` | 未配置 | 页脚社交链接（Iconify 类名）；**未配置时回退** `site.config.ts` 的 `social`，显式设为 `[]` 则不显示 |
 | `footer.beian` | `{ enable, icp, icpLink?, police?, policeLink? }` | `enable: false` | 备案信息；`enable: true` 时显示 ICP 备案号与（可选）公安备案号 |
 
 - 页脚在桌面端宽度足够时版权行与版本署名单行并排，窄屏自动居中换行。
@@ -158,7 +159,7 @@ export default defineThemeConfig({
 | --- | --- |
 | `avatar` | 首页头像（`public` 路径），缺省回退 `siteConfig.author.avatar` |
 | `author` | 首页展示的作者名，缺省回退 `siteConfig.author.name` 或站点标题 |
-| `socials` | 品牌色社交图标栏；**留空时回退** `siteConfig.social`（如需 `custom:*` 自绘图标、`darkColor` 或 `scale` 归一，请在此显式配置） |
+| `socials` | 品牌色社交图标栏；**未配置时回退** `siteConfig.social`，显式设为 `[]` 则不显示（如需 `custom:*` 自绘图标、`darkColor` 或 `scale` 归一，请在此显式配置） |
 | `quote` | 随机语录：`{ enable, server, fallback }`；`server` 默认 `/quotes.json`，`fallback` 为字符串数组 |
 | `about` | 关于区块：`{ title, paragraphs, moreText, moreLink }`；`paragraphs` 支持简单 HTML（如 `del`、`br`、链接） |
 | `projects` | 主要项目：`{ title, items }`；每个项目为 `{ title, description, link, image? }` |
@@ -315,19 +316,28 @@ export default defineThemeConfig({
 
 ## SSG 动态路由 `ssg`
 
-主题提供 `/posts/[page]` 与 `/tags/[tag]` 两个动态路由。使用 SSG 构建时，主题会在 `theme/valaxy.config.ts` 中自动向 Vite 的 `ssgOptions.includedRoutes` 注入分页路由与标签路由，**站点无需再手写 `vite.config.ts`**。
+主题提供 `/posts/[page]` 与 `/tags/[tag]` 两个动态路由。使用 SSG 构建时，主题通过主题根 `vite.config.ts` 提供默认的 `ssgOptions.includedRoutes`，自动注入分页路由与标签路由，**站点无需再手写 `vite.config.ts`**。
 
 | 字段 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `ssg.enable` | `boolean` | `true` | 是否由主题自动注入分页与标签路由；设为 `false` 可完全接管 `ssgOptions.includedRoutes` |
+| `ssg.enable` | `boolean` | `true` | 是否由主题自动注入分页与标签路由；设为 `false` 后主题不提供默认 `includedRoutes` |
 | `ssg.extraRoutes` | `string[]` | `[]` | 额外注入 SSG 渲染的站点路由（如自定义动态路由 `/series/1`），会在自动路由之后追加并去重 |
 
 自动注入规则：
 
 - 过滤包含 `:` 或 `*` 的动态路由；
-- 按 `siteConfig.pageSize`（默认 `10`）与文章总数计算页数，注入 `/posts/2` … `/posts/N`；
-- 扫描 `pages/posts/**/*.md` frontmatter 的 `tags`（支持行内数组、块列表与单值，跳过 `draft: true`），注入 `/tags/<tag>`；
+- 按 `siteConfig.pageSize`（Valaxy 默认 `7`）与文章总数计算页数，注入 `/posts/2` … `/posts/N`；
+- 在 SSG 构建调用回调时，从 Valaxy 提供的路由记录 `meta.frontmatter.tags` 收集标签（已按 `siteConfig.publishing` 的草稿/发布策略与 Valaxy frontmatter 解析规则处理，不额外同步扫描 Markdown 文件），按标签排序去重后注入编码后的 `/tags/<tag>`；
 - 追加 `ssg.extraRoutes` 并去重。
+
+::: tip 路由优先级
+主题默认的 `includedRoutes` 位于主题根 `vite.config.ts`，按 Valaxy 的合并顺序（主题 → 站点 `vite.config.ts` → `options.config.vite`）先被加载。站点在 `vite.config.ts` 或 `valaxy.config.ts` 的 `vite.ssgOptions.includedRoutes` 中自定义时会**覆盖**主题默认值，而不会被主题静默替换；需要保留主题自动路由并追加站点路由时，优先使用 `ssg.extraRoutes`。
+:::
+
+关于特殊字符与限制：
+
+- 标签路由使用 `encodeURIComponent` 生成，空格、`#`、`?`、`%` 等字符可正常访问；
+- 含路径分隔符（`/`、`\`）或 `.` / `..` 的标签无法作为单个静态路由段安全写入产物，因此不会生成对应 SSG 静态页（客户端 SPA 路由仍可访问）。
 
 ```ts
 // theme.config.ts
@@ -351,5 +361,5 @@ export default defineThemeConfig({
 - **SEO 分享图**：`site.config.ts` 的 `seo.ogImage` 与 `valaxy.config.ts` 的 `features.extractFirstImage`，见[SEO 与分享](/pure/guide/seo)。
 - **许可证**：`site.config.ts` 的 `license.type`、`license.language`，决定版权框的协议名称与链接。
 - **外链箭头与代码折叠**：`valaxy.config.ts` 的 `markdown.externalLinks` 与 `site.config.ts` 的 `codeHeightLimit`，见[Markdown 与阅读体验](/pure/guide/markdown)。
-- **社交链接兜底**：`site.config.ts` 的 `social` 会在 `themeConfig.home.socials` 或 `themeConfig.footer.social` 留空时作为回退数据渲染。
-- **界面文案**：主题所有内置文案（返回、更多、目录、搜索占位符、评论加载、版权框提示等）位于主题语言包 `pure.*` 下，可在站点根目录 `locales/zh-CN.yml` / `locales/en.yml` 中按语言覆盖，见[国际化与本地化](/pure/guide/i18n)。
+- **社交链接兜底**：`site.config.ts` 的 `social` 会在 `themeConfig.home.socials` 或 `themeConfig.footer.social` **未配置**时作为回退数据渲染；显式设为 `[]` 表示明确不显示。
+- **界面文案**：主题所有内置文案（返回、更多、目录、搜索占位符、评论加载、版权框提示等）位于主题语言包 `pure.*` 下，可在站点根目录 `locales/zh-CN.yml` / `locales/en.yml` 中按语言覆盖；内置语言包仅包含 `zh-CN` 与 `en`，其他语言请参考[国际化与本地化](/pure/guide/i18n)。

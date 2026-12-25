@@ -5,11 +5,11 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 
 ## 兼容性与限制
 
-- **版本基线**：Valaxy `1.7.1` 为当前开发基线，主题 `0.2.0` 起采用配置集中化方案（`site.config.ts` / `theme.config.ts` / `valaxy.config.ts` / 可选 `vite.config.ts`）；peer 依赖 `>=1.0.0-rc.11 <2`；Vue `^3.5.41`、Vue Router `^5.0.3`、`@waline/client ^3.18.0`。
+- **版本基线**：Valaxy `1.7.1` 为当前开发基线，主题 `0.2.0` 起采用配置集中化方案（`site.config.ts` / `theme.config.ts` / `valaxy.config.ts` / 可选 `vite.config.ts`），`0.2.1` 修正主色派生变量、SSG 路由优先级与若干边界行为；peer 依赖 `>=1.0.0-rc.11 <2`；Vue `^3.5.41`、Vue Router `^5.0.3`、`@waline/client ^3.18.0`。
 - **日期与时区**：Valaxy 1.7.1 起 Feeds 与 LLMS 对无时区日期按站点 `timezone` 解析并按站点日历日输出；Pure 主题的日期展示沿用站点 `timezone`，未配置时回退 `Asia/Shanghai`。
 - **图片**：主题暂未做响应式尺寸/WebP 优化（沿用站点源文件），Valaxy 无 `astro:assets`。
 - **目录与抽屉**：目录高亮与移动端抽屉依赖 `useOutline()` 与客户端挂载后生成；SSR HTML 先输出正文与标题，客户端接管后补齐目录交互。
-- **SSG 动态路由**：分页 `/posts/<page>` 与 `/tags/<tag>` 依赖 `valaxy build --ssg`（Vite 的 `ssgOptions.includedRoutes`），主题会自动注入；纯 SPA 构建（不带 `--ssg`）不会生成这些静态页。
+- **SSG 动态路由**：分页 `/posts/<page>` 与 `/tags/<tag>` 依赖 `valaxy build --ssg`（Vite 的 `ssgOptions.includedRoutes`），主题默认通过主题根 `vite.config.ts` 自动注入；纯 SPA 构建（不带 `--ssg`）不会生成这些静态页。站点自定义 `ssgOptions.includedRoutes` 会覆盖主题默认值。
 - **文档站**：主题文档统一在 [docs.byx2020.com/pure/](https://docs.byx2020.com/pure/) 维护，源码位于 [EdgeDocs](https://github.com/byx2020/EdgeDocs) 仓库；主题仓库不再内置文档站。
 
 ## 常见问题
@@ -21,11 +21,11 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 - `site.config.ts`：站点标题、作者、语言、时区、社交、搜索、评论、统计等站点身份与通用设置；
 - `theme.config.ts`：主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 路由（`defineThemeConfig`）；
 - `valaxy.config.ts`：启用主题 `theme: 'pure'`，以及 `features`、`markdown`、`addons` 等框架配置；
-- `vite.config.ts`：可选，一般保持空配置即可（分页与标签路由已由主题自动注入）。
+- `vite.config.ts`：可选，一般保持空配置即可；主题默认注入分页与标签路由。若在此声明 `ssgOptions.includedRoutes`，会覆盖主题默认值（追加站点路由优先用 `ssg.extraRoutes`）。
 
 ### 如何修改主题色？暗色模式颜色不一致？
 
-在 `theme.config.ts` 中设置 `colors.primary`（如 `#0078E7`）。暗色模式主色缺省会自动由亮色主色推导（保留色相/饱和度、明度不低于 62%），也可以显式设置 `colors.darkPrimary`；主色上的前景色用 `colors.primaryForeground` / `colors.darkPrimaryForeground` 调整。`primary` 支持 `#hex`、`rgb()`、`hsl()`，详见[主题配置](/pure/guide/configuration)。
+在 `theme.config.ts` 中设置 `colors.primary`（如 `#0078E7`、`hsl(209 100% 45%)`）。暗色模式主色缺省会自动由亮色主色推导（保留色相/饱和度、明度不低于 62%），也可以显式设置 `colors.darkPrimary`；主色上的前景色用 `colors.primaryForeground` / `colors.darkPrimaryForeground` 调整。`primary` 支持 `#hex`、`rgb()`、`hsl()`；主题会在 `.pure-app` 上同步重声明 `--va-c-*`、`--pure-c-*` 等派生变量，正文链接、目录、按钮与高亮都会跟随主色，无法解析时回退默认色，详见[主题配置](/pure/guide/configuration)。
 
 ### 导航里的外链怎么在新标签页打开？
 
@@ -34,9 +34,9 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 ### 构建后没有生成 `/posts/2`、`/tags/<tag>` 页面？
 
 - 确认构建命令带 `--ssg`（如 `valaxy build --ssg`）；
-- 确认 `theme.config.ts` 的 `ssg.enable` 没有被设为 `false`；
-- 标签路由来自 `pages/posts/**/*.md` 的 frontmatter `tags`，`draft: true` 的文章会被跳过；标签需写在文章（而非页面）的 `tags` 中；
-- 分页数量按 `site.config.ts` 的 `pageSize`（默认 `10`）计算，文章数不足一页时不会生成 `/posts/2`；
+- 确认 `theme.config.ts` 的 `ssg.enable` 没有被设为 `false`，且站点没有在 `vite.config.ts` / `valaxy.config.ts` 的 `vite.ssgOptions.includedRoutes` 中覆盖主题默认注入；
+- 标签路由来自 SSG 路由记录中已发布文章的 frontmatter `tags`：草稿会按 `site.config.ts` 的 `publishing` 策略过滤（默认不发布），需写在文章而非页面的 `tags` 中；含 `/`、`\`、`.`、`..` 的标签不会生成静态页；
+- 分页数量按 `site.config.ts` 的 `pageSize`（Valaxy 默认 `7`）计算，文章数不足一页时不会生成 `/posts/2`；
 - 站点自定义路由可通过 `theme.config.ts` 的 `ssg.extraRoutes` 追加；只有完全接管路由时才需要关闭 `ssg.enable` 并自行编写 `ssgOptions.includedRoutes`。
 
 ### 如何关闭目录、返回顶部、信息栏或版权框？
@@ -55,11 +55,13 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 | 修改文章页返回按钮指向 | `post: { backTo: '/posts' }`；单篇用 frontmatter `back` |
 | 隐藏顶栏搜索入口 | `header: { search: false }`（`'auto'` 跟随 `search.enable`） |
 
-### 如何修改返回、目录、搜索框等界面文案？
+### 如何修改返回、目录、搜索框等界面文案？支持哪些语言？
 
 主题所有内置文案位于语言包 `pure.*` 下（`theme/locales/zh-CN.yml`、`en.yml`）。在站点根目录新建 `locales/zh-CN.yml`，按相同结构覆盖需要修改的键即可，无需改动主题源码；目录标题也可直接用 `theme.config.ts` 的 `toc.title` 设置。详见[国际化与本地化](/pure/guide/i18n)。
 
-### 从旧版升级到 0.2.0，原来的 `themeConfig` 还能用吗？
+主题内置语言包仅提供 `zh-CN` 与 `en`（与 Valaxy 官方主题一致）。如果站点 `lang` / `languages` 使用其他语言（如 `ja`、`zh-TW`），请在站点 `locales/<lang>.yml` 中补齐 `pure.*` 文案；否则该语言下未翻译的主题文案可能直接显示为 `pure.*` 键名。
+
+### 从旧版升级到 0.2.x，原来的 `themeConfig` 还能用吗？
 
 可以。`valaxy.config.ts` 中的 `themeConfig` 仍然受支持，类型与字段与 `theme.config.ts` 一致；推荐迁移到根目录的 `theme.config.ts` 并使用 `defineThemeConfig`（站点同时存在 `theme.config.ts` 时优先使用它）。0.2.0 新增及调整的字段：
 
@@ -67,8 +69,16 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 - 新增：`header.search`、`toc.enable` / `toc.title`、`post.backTo` / `post.copyright` / `post.share`、`features.pageInfo` / `features.backToTop` / `features.highlightGradient`、`ssg.enable` / `ssg.extraRoutes`；
 - 新增：`footer.beian.icpLink` / `footer.beian.police` / `footer.beian.policeLink`；
 - 新增：`nav[].icon`、`nav[].target`；
-- 回退：`home.socials`、`footer.social` 留空时回退 `site.config.ts` 的 `social`；
-- 迁移：`vite.config.ts` 中的分页/标签路由注入代码可以删除，主题默认自动注入。
+- 回退：`home.socials`、`footer.social` 未配置时回退 `site.config.ts` 的 `social`；显式设为 `[]` 表示不显示（0.2.1 起可明确关闭）；
+- 迁移：`vite.config.ts` 中的分页/标签路由注入代码可以删除，主题默认自动注入；保留的站点自定义 `includedRoutes` 会覆盖主题默认值。
+
+0.2.1 的其他行为修正与兼容提示：
+
+- `colors` 的类型改为 `Partial<PureColorConfig>`，可以只设置 `darkPrimary` 等部分字段；自定义主色（包括 `hsl()` / `rgb()`）会同时作用于 `--va-c-*` 与 `--pure-c-*`，正文链接不再固定为默认紫色；
+- 主题默认 `ssgOptions.includedRoutes` 改由主题根 `vite.config.ts` 提供，站点自定义 `includedRoutes` 不会再被主题静默覆盖；
+- `header.search` 默认 `'auto'`：站点未启用 `search.enable` 时顶栏搜索图标会隐藏，需要始终显示时设置 `header.search: true`；
+- 导航外链默认在新标签页打开并附带 `rel="noopener noreferrer"`（`target: '_self'` 可改回当前页）；版权框会尊重 `siteConfig.license.enabled: false` 与单篇 frontmatter `copyright: false`；
+- 标签页不再重复解码 URL 参数，含空格、`#`、`?`、`%` 等字符的标签可正常匹配；SSG 标签路由统一编码；含 `/`、`\`、`.`、`..` 的标签不生成静态页。
 
 ### 首页看不到某篇文章？
 
@@ -100,8 +110,8 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 
 ### 首页社交图标大小不一致？社交图标不显示？
 
-- 首页社交图标优先读取 `theme.config.ts` 的 `home.socials`；留空时回退 `site.config.ts` 的 `social`。如需 `custom:*` 自绘图标、`darkColor` 或 `scale` 视觉归一，请在 `home.socials` 中显式配置。
-- `footer.social` 同样留空回退 `site.config.ts` 的 `social`。
+- 首页社交图标优先读取 `theme.config.ts` 的 `home.socials`；未配置时回退 `site.config.ts` 的 `social`，显式设为 `[]` 则不显示。如需 `custom:*` 自绘图标、`darkColor` 或 `scale` 视觉归一，请在 `home.socials` 中显式配置。
+- `footer.social` 同样未配置时回退 `site.config.ts` 的 `social`，显式设为 `[]` 则不显示。
 - 优先使用主题内置自绘图标 `custom:*`，并按[主题配置](/pure/guide/configuration)中的推荐表设置 `scale`。仅使用 Iconify 类名时，不同图标集的画布留白不同，也可能出现视觉高度差异；`scale` 对所有图标生效。
 - 自定义的 Iconify 图标类名（`i-*`）会自动加入 UnoCSS safelist，无需手动配置。
 
