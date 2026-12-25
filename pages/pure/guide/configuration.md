@@ -43,7 +43,7 @@ export default defineValaxyConfig<ThemeConfig>({
 | `footer.beian` | `{ enable, icp }` | ICP 备案信息，`enable: true` 时显示 |
 | `home` | 对象 | 首页内容配置，见下文 |
 
-`outline` 等目录相关配置继承 Valaxy 默认主题配置，主题不重复定义。
+`outline` 等目录相关配置继承 Valaxy 默认主题配置，主题不重复定义。文章过期提示的阈值与开关使用 Valaxy 原生 `siteConfig.frontmatter.time_warning` 与文章 frontmatter `time_warning`，详见[文章 Frontmatter](/pure/guide/frontmatter)。
 
 ## 首页配置 `home`
 

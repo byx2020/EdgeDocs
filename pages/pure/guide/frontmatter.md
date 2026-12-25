@@ -73,6 +73,41 @@ readingTime: 5
 wordCount: 1200
 ```
 
+## 文章过期提示 `time_warning`
+
+文章页会在文章长时间未更新时显示过期提示（主题组件 `PureMdTimeWarning`，默认 180 天），文案取 Valaxy 内置国际化文案「本文最后更新于 {ago}，文中所描述的信息可能已发生改变。」（英文站点自动使用英文文案）：
+
+- **基准时间**：优先取 `updated`，未设置时回退到 `date`（发布时间），按站点时区解析；提示中的相对时间通过 dayjs `fromNow` 生成。
+- **站点全局阈值**：在 `site.config.ts` 的 `frontmatter.time_warning` 设置，单位为毫秒；设为 `false` 可关闭全站提示。Valaxy 默认值为 `180 * 24 * 60 * 60 * 1000`（180 天）。
+- **单篇覆盖**：在文章 frontmatter 中设置 `time_warning`：
+  - 数字：覆盖该篇文章的过期阈值（毫秒），超过阈值即显示；
+  - `true`：始终显示提示；
+  - `false`：该篇文章不显示提示。
+
+```ts
+// site.config.ts
+import { defineSiteConfig } from 'valaxy'
+
+export default defineSiteConfig({
+  frontmatter: {
+    // 超过 90 天未更新即提示；false 关闭全站提示
+    time_warning: 90 * 24 * 60 * 60 * 1000,
+  },
+})
+```
+
+```yaml
+---
+title: 示例文章
+date: 2020-01-01 00:00:00
+updated: 2025-01-01 00:00:00
+# 单篇阈值：30 天（毫秒数）；也可写 true / false
+time_warning: 2592000000
+---
+```
+
+视觉上采用 Pure 风格：`--pure-border` 细边框、左侧 4px 琥珀色警示竖条（沿用 `PureAside` caution 的警示色）、7% 琥珀底色与时钟图标，亮/暗色自动适配；桌面端与正文同宽、移动端自动换行。与 Yun 主题一致，提示在 `<ClientOnly>` 中渲染，避免 SSG 构建时间与浏览时间差异导致的相对时间水合不一致。
+
 ## 评论开关
 
 站点开启评论后，单篇文章可用 `comment: false` 关闭评论区：
