@@ -8,7 +8,7 @@ comment: false
 
 **Valaxy Theme Pure** 是面向 [Valaxy](https://valaxy.site) 的 Pure 风格主题，视觉与阅读体验参考上游 [astro-theme-pure](https://github.com/cworld1/astro-theme-pure)：紫色主题色、系统字体栈、极简单栏 + 文章右侧目录、移动端目录抽屉、Pure 风格的 Markdown 排版与阅读时长；当前 [www.byx2020.com](https://www.byx2020.com/) 即基于本主题构建。
 
-- 当前主题版本：`valaxy-theme-pure@0.2.1`（配置集中化版本：主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 路由全部集中到站点根目录的 `site.config.ts`、`theme.config.ts`、`valaxy.config.ts`（可选 `vite.config.ts`），无需修改组件或源码；新增内置中英文界面文案、默认注入 SSG 分页与标签路由、主题色自动推导暗色主色、页脚备案信息与社交回退；0.2.1 修正自定义主色在 `--va-c-*` / `--pure-c-*` 与正文链接上的生效范围、SSG 路由优先级与标签编码/社交空数组语义）
+- 当前主题版本：`valaxy-theme-pure@0.2.2`（配置集中化版本：主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 路由全部集中到站点根目录的 `site.config.ts`、`theme.config.ts`、`valaxy.config.ts`（可选 `vite.config.ts`），无需修改组件或源码；新增内置中英文界面文案、默认注入 SSG 分页与标签路由、主题色自动推导暗色主色、页脚备案信息与社交回退；0.2.1 修正自定义主色在 `--va-c-*` / `--pure-c-*` 与正文链接上的生效范围、SSG 路由优先级与标签编码/社交空数组语义；0.2.2 为首屏首个项目图与列表首张封面启用优先加载以改善 LCP）
 - 当前开发基线：Valaxy `1.7.1`（peer 依赖 `>=1.0.0-rc.11 <2`）
 - 仓库地址：[byx2020/Valaxy-Theme-Pure](https://github.com/byx2020/Valaxy-Theme-Pure)
 - 线上示例：[www.byx2020.com](https://www.byx2020.com/)

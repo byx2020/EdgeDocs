@@ -1,0 +1,10 @@
+# Cloudflare Workers Static Assets 响应头
+
+# Vite 构建产物均带内容哈希，文件名变化即缓存失效，可安全长期强缓存
+/assets/*
+  Cache-Control: public, max-age=31556952, immutable
+
+# 基础安全响应头（HTML 保持默认的 max-age=0, must-revalidate）
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
