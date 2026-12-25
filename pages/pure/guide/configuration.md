@@ -37,8 +37,8 @@ export default defineValaxyConfig<ThemeConfig>({
 | --- | --- | --- |
 | `colors.primary` | `string` | 主题主色，默认 `#9200D1`；同时用于链接、高亮、`theme-color` 元数据与部分组件强调色 |
 | `nav` | `{ text, link, icon? }[]` | 顶部导航项；`icon` 为可选 Iconify 类名（会加入 UnoCSS safelist） |
-| `footer.since` | `number` | 页脚版权起始年份，默认 `2020` |
-| `footer.powered` | `boolean` | 是否显示页脚框架与主题署名，默认 `true`，文案为「基于 Valaxy & Pure 构建」 |
+| `footer.since` | `number` | 页脚版权起始年份，默认 `2020`；版权行显示为「© 起始年 - 当前年 + 站点 favicon 作为品牌图标 + `siteConfig.author.name`」，桌面端宽度足够时与版本署名并排单行，窄屏自动居中换行 |
+| `footer.powered` | `boolean` | 是否显示页脚框架与主题署名，默认 `true`，文案为「由 Valaxy vX 驱动 \| 主题 - Pure vY」（版本号自动读取当前 Valaxy 与主题版本，链接使用主题强调色） |
 | `footer.social` | `{ name, link, icon }[]` | 页脚社交链接（Iconify 类名） |
 | `footer.beian` | `{ enable, icp }` | ICP 备案信息，`enable: true` 时显示 |
 | `home` | 对象 | 首页内容配置，见下文 |

@@ -44,7 +44,7 @@ pnpm --dir demo exec valaxy build --ssg --output dist-verify-<n>
 
 主题 npm 包通过 **npm Trusted Publishing（受信任的发布者 / OIDC）** 发布。npm 包设置中已绑定发布者：GitHub Actions、仓库 `byx2020/Valaxy-Theme-Pure`、工作流 `release.yml`（允许 `npm publish` 与 `npm stage publish`）；仓库不再保存 npm 发布 token。
 
-1. 修改 `theme/package.json` 的版本号（当前 `0.1.12`）。
+1. 修改 `theme/package.json` 的版本号（当前 `0.1.13`）。
 2. 运行 `pnpm lint && pnpm test && pnpm typecheck`，并确认 `pnpm build` 通过。
 3. 以简体中文提交信息提交并推送仓库。
 4. 触发 Release 工作流：推送版本标签（`git tag v<version> && git push origin v<version>`），或在 GitHub Actions 的 **Release** 工作流中点击 **Run workflow**。
