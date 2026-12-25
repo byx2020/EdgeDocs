@@ -5,7 +5,7 @@ description: 'Valaxy Theme Pure 的文章 frontmatter 字段：原生字段、he
 
 ## 原生字段
 
-文章沿用 Valaxy 原生 frontmatter 字段：`title`、`date`、`updated`、`tags`、`categories`、`description`、`hide`、`draft`、`top`、`comment` 等。主题额外扩展了 `heroImage`、`language` 与 `hideOnPageTypes`。
+文章沿用 Valaxy 原生 frontmatter 字段：`title`、`date`、`updated`、`tags`、`categories`、`description`、`hide`、`draft`、`top`、`comment` 等。主题额外扩展了 `heroImage`、`language`、`hideOnPageTypes`、`toc`、`back`、`copyright` 与 `time_warning`。
 
 一个完整的文章示例：
 
@@ -107,6 +107,23 @@ time_warning: 2592000000
 ```
 
 视觉上采用 Pure 风格：`--pure-border` 细边框、左侧 4px 琥珀色警示竖条（沿用 `PureAside` caution 的警示色）、7% 琥珀底色与时钟图标，亮/暗色自动适配；桌面端与正文同宽、移动端自动换行。与 Yun 主题一致，提示在 `<ClientOnly>` 中渲染，避免 SSG 构建时间与浏览时间差异导致的相对时间水合不一致。
+
+## 页面行为覆盖
+
+主题的目录、返回按钮与版权框都支持站点级配置（见[主题配置](/pure/guide/configuration)）与单页覆盖：
+
+```yaml
+# 关闭该篇的目录与移动端目录抽屉（站点配置为 themeConfig.toc.enable）
+toc: false
+# 覆盖该篇顶部「返回」按钮指向（文章默认取 themeConfig.post.backTo，即 /posts）
+back: /archives
+# 关闭该篇底部的版权框（站点配置为 themeConfig.post.copyright）
+copyright: false
+```
+
+- `toc`：`false` 时隐藏右侧目录与移动端目录抽屉；缺省跟随 `themeConfig.toc.enable`。
+- `back`：任意页面（含自定义页面）的返回按钮目标路径；缺省时文章页取 `themeConfig.post.backTo`，非文章页取 `/terms` 前缀对应的 `/terms` 或 `/`。
+- `copyright`：`false` 时隐藏文章底部版权与分享框；缺省跟随 `themeConfig.post.copyright` 与站点 `license.enabled`。
 
 ## 评论开关
 

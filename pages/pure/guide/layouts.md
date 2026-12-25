@@ -9,13 +9,13 @@ description: 'Valaxy Theme Pure 提供的页面路由、布局结构、自定义
 
 | 路由 / 布局 | 源文件 | 说明 |
 | --- | --- | --- |
-| `/` | `pages/index.vue`（`home` 布局） | 首页：头像、作者、品牌色社交图标栏、随机语录、关于、主要项目卡片、最近 9 篇文章（按 `hideOnPageTypes: home` 与原生 `hide: 'index'` 过滤） |
-| `/posts`、`/posts/2` … | `pages/posts/index.vue`、`pages/posts/[page].vue` | 文章列表与分页；侧栏按文章数展示标签，分页路由需站点注入 SSG 路由 |
+| `/` | `pages/index.vue`（`home` 布局） | 首页：头像、作者、品牌色社交图标栏、随机语录、关于、主要项目卡片、最近文章（数量由 `themeConfig.home.posts.limit` 控制，默认 9；按 `hideOnPageTypes: home` 与原生 `hide: 'index'` 过滤） |
+| `/posts`、`/posts/2` … | `pages/posts/index.vue`、`pages/posts/[page].vue` | 文章列表与分页；侧栏按文章数展示标签。分页数量由 `siteConfig.pageSize` 决定，`/posts/2` … `/posts/N` 由主题自动注入 SSG 路由 |
 | `/archives` | `pages/archives/index.vue` | 按年份分组的归档，按 `updated` 优先分组、组内倒序 |
-| `/tags`、`/tags/:tag` | `pages/tags/index.vue`、`pages/tags/[tag].vue` | 标签云与标签文章列表；各标签路由需站点注入 SSG 路由 |
+| `/tags`、`/tags/:tag` | `pages/tags/index.vue`、`pages/tags/[tag].vue` | 标签云与标签文章列表；`/tags/<tag>` 路由由主题自动注入 SSG |
 | `/search` | `pages/search/index.vue` | 基于 Valaxy `useFuseSearch` 的全文搜索 |
 | 404 | `pages/404.md` + `layouts/404.vue` | 404 页面与布局 |
-| 文章页 | `layouts/post.vue` + `components/ValaxyMain.vue` | 封面（`heroImage`）、元信息、标题、摘要、文章过期提示（`PureMdTimeWarning`，按 `updated` / `date` 与可配置的 `time_warning` 阈值显示）、右侧目录（`PureTOC`，对齐上游的章节进度条与圆角高亮）、移动端目录抽屉、正文、版权框、上下篇与评论 |
+| 文章页 | `layouts/post.vue` + `components/ValaxyMain.vue` | 封面（`heroImage`）、元信息、标题、摘要、文章过期提示（`PureMdTimeWarning`，按 `updated` / `date` 与可配置的 `time_warning` 阈值显示）、右侧目录（`PureTOC`，对齐上游的章节进度条与圆角高亮）、移动端目录抽屉、正文、版权框、上下篇与评论；返回按钮指向 `themeConfig.post.backTo`（默认 `/posts`），目录受 `themeConfig.toc.enable` 控制（默认开启） |
 | 外壳布局 | `layouts/default.vue`、`layouts/posts.vue`、`layouts/home.vue` | 顶栏、页脚与页面内容壳子 |
 
 ::: tip 单语言站点
@@ -61,7 +61,9 @@ usePageTitle('关于')
 <PureComment />
 ```
 
-`PurePageInfo` 按当前页面 path 显示 Waline 浏览数与评论数，并将「评论」链接锚定到 `PureComment` 的 `#waline` 根元素；行为与配置说明见[评论（Waline）](/pure/guide/comments)。
+`PurePageInfo` 按当前页面 path 显示 Waline 浏览数与评论数，并将「评论」链接锚定到 `PureComment` 的 `#waline` 根元素；显示与否受 `themeConfig.features.pageInfo` 控制（默认开启），行为与配置说明见[评论（Waline）](/pure/guide/comments)。
+
+页面顶部返回按钮的目标由 `themeConfig.post.backTo`（文章页默认 `/posts`）或 frontmatter 的 `back` 字段统一控制；目录标题与开关读取 `themeConfig.toc`（`enable`、`title`），单篇可用 frontmatter `toc: false` 关闭。
 
 如果页面正文使用 `.markdown-body` 排版，请把 `<PureComment />` 放在 `.markdown-body` 容器之外（与旧站 `not-prose` 评论区一致），避免正文的段落、图片与链接样式影响评论组件。
 
@@ -195,32 +197,59 @@ const cardList = [
 
 完整预览见主题仓库 `demo/pages/posts/components.md`。
 
-## SSG 路由注入
+## SSG 动态路由（自动注入）
 
-主题提供动态路由 `/posts/[page]` 与 `/tags/[tag]`。使用 SSG 构建时，站点需要在 `vite.config.ts` 的 `ssgOptions.includedRoutes` 中注入分页路由与所有标签路由，否则只会生成 `/posts` 与 `/tags` 入口页：
+主题提供动态路由 `/posts/[page]` 与 `/tags/[tag]`。使用 `valaxy build --ssg` 时，主题会在自身的 `theme/valaxy.config.ts` 中向 Vite 的 `ssgOptions.includedRoutes` 注入分页路由与标签路由，**站点无需再手写 `vite.config.ts`**：
+
+- 过滤掉包含 `:` 或 `*` 的动态路由；
+- 按站点 `pageSize`（`site.config.ts` 的 `pageSize`，默认 `10`）计算总页数，从第 2 页开始注入 `/posts/<n>`；
+- 遍历 `pages/posts/**/*.md` 的 frontmatter `tags`（支持行内数组、块列表与单值，跳过 `draft: true`），为每个标签注入 `/tags/<tag>`；
+- 追加 `themeConfig.ssg.extraRoutes` 中的站点自定义路由并去重。
+
+相关配置位于 `theme.config.ts`：
+
+| 字段 | 默认 | 说明 |
+| --- | --- | --- |
+| `ssg.enable` | `true` | 设为 `false` 关闭自动注入，由站点自行接管全部 SSG 路由 |
+| `ssg.extraRoutes` | `[]` | 额外需要预渲染的站点路由（如 `/series/1`、自定义动态路由） |
 
 ```ts
-// vite.config.ts（示意）
-import { defineConfig } from 'vite'
+// theme.config.ts
+import { defineThemeConfig } from 'valaxy-theme-pure'
 
-export default defineConfig({
-  ssgOptions: {
-    includedRoutes(routes) {
-      const result = routes.filter(route => !route.includes(':') && !route.includes('*'))
-      // 1. 统计文章页数量，注入 /posts/2 ... /posts/N
-      // 2. 读取 articles 的 tags，注入 /tags/<tag>
-      return result
+export default defineThemeConfig({
+  ssg: {
+    enable: true,
+    extraRoutes: ['/custom-dynamic-route'],
+  },
+})
+```
+
+只有需要完全自定义 SSG 路由时才需要关闭自动注入，并在 `valaxy.config.ts` 中编写：
+
+```ts
+// valaxy.config.ts
+import { defineValaxyConfig } from 'valaxy'
+
+export default defineValaxyConfig({
+  theme: 'pure',
+  vite: {
+    ssgOptions: {
+      includedRoutes(routes) {
+        const result = routes.filter(route => !route.includes(':') && !route.includes('*'))
+        // 追加站点自己的动态路由
+        return result
+      },
     },
   },
 })
 ```
 
-完整的 `collectTags()` 与分页注入实现可参考示例站点 [EdgeSite 的 vite.config.ts](https://github.com/byx2020/EdgeSite/blob/valaxy/vite.config.ts)。实现要点：
+::: tip
+`theme.config.ts` 的 `ssg.extraRoutes` 会在主题自动注入的分页与标签路由基础上追加，通常只需使用它，无需关闭 `ssg.enable`。
+:::
 
-- 过滤掉包含 `:` 或 `*` 的动态路由；
-- 按站点 `pageSize`（默认 `10`）计算总页数，从第 2 页开始注入 `/posts/<n>`；
-- 遍历 `pages/posts/**/*.md` 的 frontmatter `tags`，为每个标签注入 `/tags/<tag>`；
-- 去重后再返回，避免重复生成。
+示例站点的 `vite.config.ts` 保持 `defineConfig({})` 即可，完整的路由生成实现见主题源码 `theme/node/ssg.ts`。
 
 ## 页面级隐藏
 

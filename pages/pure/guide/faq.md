@@ -1,17 +1,74 @@
 ---
 title: '兼容性与常见问题'
-description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题排查。'
+description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题排查（配置入口、SSG 路由、主题色、社交图标等）。'
 ---
 
 ## 兼容性与限制
 
-- **版本基线**：Valaxy `1.7.1` 为当前开发基线，peer 依赖 `>=1.0.0-rc.11 <2`；Vue `^3.5.41`、Vue Router `^5.0.3`、`@waline/client ^3.18.0`。
+- **版本基线**：Valaxy `1.7.1` 为当前开发基线，主题 `0.2.0` 起采用配置集中化方案（`site.config.ts` / `theme.config.ts` / `valaxy.config.ts` / 可选 `vite.config.ts`）；peer 依赖 `>=1.0.0-rc.11 <2`；Vue `^3.5.41`、Vue Router `^5.0.3`、`@waline/client ^3.18.0`。
 - **日期与时区**：Valaxy 1.7.1 起 Feeds 与 LLMS 对无时区日期按站点 `timezone` 解析并按站点日历日输出；Pure 主题的日期展示沿用站点 `timezone`，未配置时回退 `Asia/Shanghai`。
 - **图片**：主题暂未做响应式尺寸/WebP 优化（沿用站点源文件），Valaxy 无 `astro:assets`。
 - **目录与抽屉**：目录高亮与移动端抽屉依赖 `useOutline()` 与客户端挂载后生成；SSR HTML 先输出正文与标题，客户端接管后补齐目录交互。
+- **SSG 动态路由**：分页 `/posts/<page>` 与 `/tags/<tag>` 依赖 `valaxy build --ssg`（Vite 的 `ssgOptions.includedRoutes`），主题会自动注入；纯 SPA 构建（不带 `--ssg`）不会生成这些静态页。
 - **文档站**：主题文档统一在 [docs.byx2020.com/pure/](https://docs.byx2020.com/pure/) 维护，源码位于 [EdgeDocs](https://github.com/byx2020/EdgeDocs) 仓库；主题仓库不再内置文档站。
 
 ## 常见问题
+
+### 配置应该写在哪里？
+
+按职责拆分到站点根目录的四个文件（详见[主题配置](/pure/guide/configuration)与[快速开始](/pure/guide/getting-started)）：
+
+- `site.config.ts`：站点标题、作者、语言、时区、社交、搜索、评论、统计等站点身份与通用设置；
+- `theme.config.ts`：主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 路由（`defineThemeConfig`）；
+- `valaxy.config.ts`：启用主题 `theme: 'pure'`，以及 `features`、`markdown`、`addons` 等框架配置；
+- `vite.config.ts`：可选，一般保持空配置即可（分页与标签路由已由主题自动注入）。
+
+### 如何修改主题色？暗色模式颜色不一致？
+
+在 `theme.config.ts` 中设置 `colors.primary`（如 `#0078E7`）。暗色模式主色缺省会自动由亮色主色推导（保留色相/饱和度、明度不低于 62%），也可以显式设置 `colors.darkPrimary`；主色上的前景色用 `colors.primaryForeground` / `colors.darkPrimaryForeground` 调整。`primary` 支持 `#hex`、`rgb()`、`hsl()`，详见[主题配置](/pure/guide/configuration)。
+
+### 导航里的外链怎么在新标签页打开？
+
+主题会自动识别外链（`https://…`、`//…`、`mailto:`、`tel:`）并默认使用 `_blank` 与 `rel="noopener noreferrer"`；站内路由使用 `RouterLink`。如需显式控制外链打开方式，可在外链导航项上写 `target: '_self'` 或 `target: '_blank'`（`target` 对站内路由不生效）。
+
+### 构建后没有生成 `/posts/2`、`/tags/<tag>` 页面？
+
+- 确认构建命令带 `--ssg`（如 `valaxy build --ssg`）；
+- 确认 `theme.config.ts` 的 `ssg.enable` 没有被设为 `false`；
+- 标签路由来自 `pages/posts/**/*.md` 的 frontmatter `tags`，`draft: true` 的文章会被跳过；标签需写在文章（而非页面）的 `tags` 中；
+- 分页数量按 `site.config.ts` 的 `pageSize`（默认 `10`）计算，文章数不足一页时不会生成 `/posts/2`；
+- 站点自定义路由可通过 `theme.config.ts` 的 `ssg.extraRoutes` 追加；只有完全接管路由时才需要关闭 `ssg.enable` 并自行编写 `ssgOptions.includedRoutes`。
+
+### 如何关闭目录、返回顶部、信息栏或版权框？
+
+这些开关都在 `theme.config.ts` 中，无需修改组件或样式：
+
+| 需求 | 配置 |
+| --- | --- |
+| 关闭文章目录与移动端目录抽屉 | `toc: { enable: false }`；单篇用 frontmatter `toc: false` |
+| 修改目录标题 | `toc: { title: '本页目录' }` |
+| 关闭「浏览 / 评论」信息栏 | `features: { pageInfo: false }` |
+| 关闭返回顶部按钮 | `features: { backToTop: false }` |
+| 关闭首页与文章页渐变光晕 | `features: { highlightGradient: false }` |
+| 关闭文章版权框 | `post: { copyright: false }`；单篇用 frontmatter `copyright: false` |
+| 调整版权框分享平台 | `post: { share: ['weibo', 'x', 'bluesky'] }`，设为 `[]` 仅保留复制链接与二维码 |
+| 修改文章页返回按钮指向 | `post: { backTo: '/posts' }`；单篇用 frontmatter `back` |
+| 隐藏顶栏搜索入口 | `header: { search: false }`（`'auto'` 跟随 `search.enable`） |
+
+### 如何修改返回、目录、搜索框等界面文案？
+
+主题所有内置文案位于语言包 `pure.*` 下（`theme/locales/zh-CN.yml`、`en.yml`）。在站点根目录新建 `locales/zh-CN.yml`，按相同结构覆盖需要修改的键即可，无需改动主题源码；目录标题也可直接用 `theme.config.ts` 的 `toc.title` 设置。详见[国际化与本地化](/pure/guide/i18n)。
+
+### 从旧版升级到 0.2.0，原来的 `themeConfig` 还能用吗？
+
+可以。`valaxy.config.ts` 中的 `themeConfig` 仍然受支持，类型与字段与 `theme.config.ts` 一致；推荐迁移到根目录的 `theme.config.ts` 并使用 `defineThemeConfig`（站点同时存在 `theme.config.ts` 时优先使用它）。0.2.0 新增及调整的字段：
+
+- 新增：`colors.darkPrimary`、`colors.primaryForeground`、`colors.darkPrimaryForeground`；
+- 新增：`header.search`、`toc.enable` / `toc.title`、`post.backTo` / `post.copyright` / `post.share`、`features.pageInfo` / `features.backToTop` / `features.highlightGradient`、`ssg.enable` / `ssg.extraRoutes`；
+- 新增：`footer.beian.icpLink` / `footer.beian.police` / `footer.beian.policeLink`；
+- 新增：`nav[].icon`、`nav[].target`；
+- 回退：`home.socials`、`footer.social` 留空时回退 `site.config.ts` 的 `social`；
+- 迁移：`vite.config.ts` 中的分页/标签路由注入代码可以删除，主题默认自动注入。
 
 ### 首页看不到某篇文章？
 
@@ -41,9 +98,12 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 - 如果 frontmatter 显式写了 `ogImage` / `image` / `cover` / `firstImage`，它们优先级高于 `heroImage`。
 - 配置 `site.config.ts` 的 `seo.ogImage` 作为兜底默认图。
 
-### 首页社交图标大小不一致？
+### 首页社交图标大小不一致？社交图标不显示？
 
-优先使用主题内置自绘图标 `custom:*`，并为每个图标设置 `scale`（见[主题配置](/pure/guide/configuration)中的推荐表）。仅使用 Iconify 类名时，不同图标集的画布留白不同，也可能出现视觉高度差异；`scale` 对所有图标生效。
+- 首页社交图标优先读取 `theme.config.ts` 的 `home.socials`；留空时回退 `site.config.ts` 的 `social`。如需 `custom:*` 自绘图标、`darkColor` 或 `scale` 视觉归一，请在 `home.socials` 中显式配置。
+- `footer.social` 同样留空回退 `site.config.ts` 的 `social`。
+- 优先使用主题内置自绘图标 `custom:*`，并按[主题配置](/pure/guide/configuration)中的推荐表设置 `scale`。仅使用 Iconify 类名时，不同图标集的画布留白不同，也可能出现视觉高度差异；`scale` 对所有图标生效。
+- 自定义的 Iconify 图标类名（`i-*`）会自动加入 UnoCSS safelist，无需手动配置。
 
 ### 文章日期在 Feed / LLMS 中偏移？
 
@@ -53,11 +113,12 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 
 - 目录按钮仅在窄屏（`< 768px`）且页面滚动超过 `300px` 后出现。
 - 页面需要有可提取的标题（`useOutline`）；自定义 `.vue` 页面可向 `PureTOC` 传入 `headers`，并用 `PureTOCDrawer` 包裹移动端目录抽屉。
+- 检查 `theme.config.ts` 的 `toc.enable` 与 frontmatter `toc` 是否被设为 `false`。
 
 ### 文章页返回按钮样式不合适？
 
-主题默认使用可见边框、浅色背景与悬停反馈的按钮样式（与首页「更多」按钮一致）。如需站点级调整，可在站点 `styles/index.scss` 中覆盖 `.pure-back-btn` 的背景色、边框与颜色。
+主题默认使用可见边框、浅色背景与悬停反馈的按钮样式（与首页「更多」按钮一致）。如需站点级调整，可在站点 `styles/index.scss` 中覆盖 `.pure-back-btn` 的背景色、边框与颜色；返回目标通过 `post.backTo` 或 frontmatter `back` 调整。
 
 ### 主题升级后如何验证？
 
-使用方站点执行 `pnpm install`（必要时指定官方 npm 源）后重新构建；建议同时检查首页、文章页、列表/归档、搜索、评论区与移动端布局，并确认控制台无水合或资源错误。
+使用方站点执行 `pnpm install`（必要时指定官方 npm 源）后重新构建；建议同时检查首页、文章页、列表/归档、`/posts/2` 与标签详情、搜索、评论区与移动端布局，并确认控制台无水合或资源错误。

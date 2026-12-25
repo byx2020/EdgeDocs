@@ -30,6 +30,19 @@ export default defineSiteConfig({
 - 桌面端（`>= 768px`）文章页右侧显示粘性目录，样式对齐上游 astro-theme-pure：不再绘制整条左侧轨道线，而是每个章节独立 2px 竖条，随该章节进入视口按比例填充；当前可视章节使用主题主色（进度 90% 内随滚动增长），已读完章节回退为 `--pure-input` 浅灰，未读章节不显示。当前视口覆盖的连续章节会合并为一组 `--pure-muted` 圆角高亮（组首/组尾 1rem 圆角、主色 500 字重），条目为 16px/24px、左右 12px 内边距与左侧 8px 外边距。目录通过 Valaxy 核心 `useOutline()` 生成，会自动按当前 CSS i18n 语言过滤其他语言容器内的标题。
 - 移动端（`< 768px`）在文章页与使用 `ValaxyMain` 的自定义页面中，滚动超过 `300px` 后显示右下角目录按钮，点击打开右侧抽屉。
 - 抽屉支持遮罩点击关闭、`Esc` 关闭、关闭按钮、点击目录项后关闭并平滑滚动、打开时锁定页面滚动、路由切换与窗口放大到桌面断点时自动关闭。
+- 目录整体开关与标题在 `theme.config.ts` 中配置：`toc.enable`（默认 `true`）控制是否渲染目录与移动端目录抽屉，`toc.title` 自定义目录标题（默认读取语言包 `pure.toc.title`，中文为「目录」）；单篇可在 frontmatter 中写 `toc: false` 关闭。
+
+```ts
+// theme.config.ts
+import { defineThemeConfig } from 'valaxy-theme-pure'
+
+export default defineThemeConfig({
+  toc: {
+    enable: true,
+    title: '目录',
+  },
+})
+```
 
 自定义 `.vue` 页面可复用 `PureTOC` 与 `PureTOCDrawer`：
 
@@ -58,6 +71,7 @@ const { headers } = useOutline()
 
 - 文章页使用 `heroImage` 时，封面下方叠加一层模糊背景；它随滚动位置分三段降低不透明度（`0.6 → 0.45 → 0.3 → 0.15`），避免封面长时间遮挡标题与正文。
 - 页面滚动超过 `300px` 后，右下角显示返回顶部按钮：默认显示当前阅读百分比，悬停时或阅读进度达到 `100%` 时切换为向上箭头；点击后平滑回到顶部（遵循 `prefers-reduced-motion`）。
+- 返回顶部按钮可在 `theme.config.ts` 中通过 `features.backToTop: false` 关闭；首页与文章页顶部渐变光晕由 `features.highlightGradient` 控制（默认开启）。
 
 ## 外链箭头
 

@@ -1,100 +1,211 @@
 ---
 title: '主题配置'
-description: 'Valaxy Theme Pure 的 ThemeConfig 配置项：主题色、导航、页脚、首页内容与社交图标。'
+description: 'Valaxy Theme Pure 的配置入口与 ThemeConfig 字段：主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 动态路由。'
 ---
 
-## 配置入口
+## 配置入口与分工
 
-主题配置写在站点 `valaxy.config.ts` 的 `themeConfig` 中，类型为 `ThemeConfig`（来自 `valaxy-theme-pure`）。站点级配置（标题、作者、语言、时区、搜索、评论开关等）写在 `site.config.ts`，详见[快速开始](/pure/guide/getting-started)。
+主题遵循 Valaxy 的配置规范，把可调项集中到站点根目录的四个配置文件中，通常不需要修改主题源码或组件：
+
+| 文件 | 负责内容 | 必需 |
+| --- | --- | --- |
+| `site.config.ts` | 站点身份与通用设置：标题、描述、URL、语言、时区、作者、头像、社交链接、搜索、评论、统计、MediumZoom 等（Valaxy 原生 `defineSiteConfig`） | 推荐 |
+| `theme.config.ts` | Pure 主题专属配置：主题色、导航、页脚、首页内容、目录、文章行为、界面开关、SSG 动态路由（`defineThemeConfig` / `ThemeConfig`） | 推荐 |
+| `valaxy.config.ts` | 启用主题 `theme: 'pure'`，以及框架能力：`features`、`markdown`、`addons` 等（Valaxy 原生 `defineValaxyConfig`）；也可以在此写 `themeConfig` | 必需 |
+| `vite.config.ts` | 可选的 Vite 插件或构建参数；分页与标签路由已由主题自动注入，一般无需配置 | 可选 |
+
+主题自带默认配置（`theme/node/config.ts` 的 `defaultThemeConfig`）。站点只需在 `theme.config.ts` 中覆盖需要修改的字段，未填写的字段使用默认值；数组字段（`nav`、`footer.social`、`home.projects.items` 等）会整体替换默认数组。站点根目录的 `theme.config.ts` 由 Valaxy 原生读取并优先于 `valaxy.config.ts` 中的 `themeConfig`。
 
 ```ts
-import type { ThemeConfig } from 'valaxy-theme-pure'
+// theme.config.ts
+import { defineThemeConfig } from 'valaxy-theme-pure'
+
+export default defineThemeConfig({
+  colors: { primary: '#9200D1' },
+  header: { search: 'auto' },
+  nav: [
+    { text: '文章', link: '/posts', icon: 'i-ri-article-line' },
+    { text: '友链', link: '/links' },
+    { text: '关于', link: '/about' },
+    { text: 'GitHub', link: 'https://github.com/byx2020', icon: 'i-ri-github-line' },
+  ],
+  toc: { enable: true },
+  post: {
+    backTo: '/posts',
+    copyright: true,
+    share: ['weibo', 'x', 'bluesky'],
+  },
+  features: {
+    pageInfo: true,
+    backToTop: true,
+    highlightGradient: true,
+  },
+  ssg: { enable: true, extraRoutes: [] },
+  footer: {
+    since: 2020,
+    powered: true,
+    social: [
+      { name: 'GitHub', link: 'https://github.com/byx2020', icon: 'i-ri-github-line' },
+    ],
+    beian: { enable: false, icp: '' },
+  },
+  home: {
+    // 见「首页配置」
+  },
+})
+```
+
+`defineThemeConfig` 只是对配置对象做类型收窄，返回原对象；类型为 `ThemeUserConfig`（`Partial<ThemeConfig>`），在编辑器中可获得完整字段提示。`valaxy.config.ts` 建议只保留框架级配置：
+
+```ts
+// valaxy.config.ts
 import { defineValaxyConfig } from 'valaxy'
 
-export default defineValaxyConfig<ThemeConfig>({
+export default defineValaxyConfig({
   theme: 'pure',
-  themeConfig: {
-    colors: { primary: '#9200D1' },
-    nav: [
-      { text: '文章', link: '/posts' },
-      { text: '友链', link: '/links' },
-      { text: '关于', link: '/about' },
+})
+```
+
+## 主题配色 `colors`
+
+`theme.config.ts` 的 `colors` 支持亮/暗两套主色与主色上的前景色，主题会自动转换成 `--pure-primary-light`、`--pure-primary-dark` 等 CSS 变量并在 `.pure-app` 上注入。
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `colors.primary` | `string` | `#9200D1` | 亮色模式主色，用于链接、高亮、`theme-color` 元数据、目录进度与部分组件强调色 |
+| `colors.darkPrimary` | `string` | 自动推导 | 暗色模式主色；缺省时默认紫色沿用内置 `#9470DB`，自定义其它主色时按亮色主色保留色相/饱和度并提亮到明度不低于 62% |
+| `colors.primaryForeground` | `string` | `#ECECEE` | 主色背景上的前景色（如时间轴圆点、步骤编号、选中标签文字） |
+| `colors.darkPrimaryForeground` | `string` | `#27272A` | 暗色模式主色背景上的前景色 |
+
+`primary` / `darkPrimary` 支持 `#hex`（3/4/6/8 位）、`rgb()` / `rgba()`、`hsl()` / `hsla()` 颜色值；无法解析时回退默认色。
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  colors: {
+    primary: '#0078E7',
+    // 暗色主色不填则自动由 primary 推导；也可显式指定：
+    // darkPrimary: '#6FB3FF',
+    // primaryForeground: '#FFFFFF',
+  },
+})
+```
+
+## 顶栏与导航 `nav` / `header`
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `nav` | `NavItem[]` | 文章 `/posts`、归档 `/archives`、标签 `/tags`、关于 `/about` | 顶部导航。每项为 `{ text, link, icon?, target? }` |
+| `nav[].text` | `string` | — | 导航文字 |
+| `nav[].link` | `string` | — | 站内路由（如 `/posts`）或外部链接（`https://…`、`mailto:` 等） |
+| `nav[].icon` | `string` | — | 可选的 Iconify 类名（如 `i-ri-github-line`），主题会自动加入 UnoCSS safelist |
+| `nav[].target` | `'_self' \| '_blank'` | 外链默认 `_blank` | 外链打开方式；仅对外链生效，站内路由始终使用 `RouterLink` |
+| `header.search` | `boolean \| 'auto'` | `'auto'` | 顶栏搜索入口：`'auto'` 跟随 `site.config.ts` 的 `search.enable`，也可强制显示或隐藏 |
+
+- 站内 `link` 使用 `RouterLink` 无刷新跳转；外部链接渲染为 `<a>`，默认新标签页打开并附带 `rel="noopener noreferrer"`。
+- 顶栏搜索入口的本地化文案与无障碍标签来自主题语言包（`pure.header.*`），可在站点 `locales/` 中覆盖，见[国际化与本地化](/pure/guide/i18n)。
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  header: { search: 'auto' },
+  nav: [
+    { text: '文章', link: '/posts', icon: 'i-ri-article-line' },
+    { text: '归档', link: '/archives', icon: 'i-ri-archive-line' },
+    { text: '标签', link: '/tags', icon: 'i-ri-price-tag-3-line' },
+    { text: '关于', link: '/about' },
+    { text: '文档', link: 'https://docs.byx2020.com/pure/', target: '_blank' },
+  ],
+})
+```
+
+## 页脚 `footer`
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `footer.since` | `number` | `2020` | 版权起始年份；版权行显示「© 起始年 - 当前年 + 站点 favicon 品牌图标 + `siteConfig.author.name`」 |
+| `footer.powered` | `boolean` | `true` | 是否显示框架与主题署名，文案为「由 Valaxy vX 驱动 \| 主题 - Pure vY」；版本号自动读取当前 Valaxy 与主题版本，链接使用主题强调色 |
+| `footer.social` | `{ name, link, icon }[]` | `[]` | 页脚社交链接（Iconify 类名）；**留空时回退** `site.config.ts` 的 `social` |
+| `footer.beian` | `{ enable, icp, icpLink?, police?, policeLink? }` | `enable: false` | 备案信息；`enable: true` 时显示 ICP 备案号与（可选）公安备案号 |
+
+- 页脚在桌面端宽度足够时版权行与版本署名单行并排，窄屏自动居中换行。
+- `footer.beian.icpLink` 默认 `https://beian.miit.gov.cn/`；`footer.beian.police` 的链接 `policeLink` 默认 `https://beian.mps.gov.cn/`。只填写 `icp` 或 `police` 时只渲染已填写的一项。
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  footer: {
+    since: 2020,
+    powered: true,
+    social: [
+      { name: 'GitHub', link: 'https://github.com/byx2020', icon: 'i-ri-github-line' },
+      { name: 'RSS', link: '/atom.xml', icon: 'i-ri-rss-line' },
     ],
-    footer: {
-      since: 2020,
-      powered: true,
-      social: [
-        { name: 'GitHub', link: 'https://github.com/byx2020', icon: 'i-ri-github-line' },
-      ],
+    beian: {
+      enable: true,
+      icp: '苏ICP备2023000000号-1',
+      police: '苏公网安备 32000002000000号',
     },
   },
 })
 ```
 
-## 基础配置项
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `colors.primary` | `string` | 主题主色，默认 `#9200D1`；同时用于链接、高亮、`theme-color` 元数据与部分组件强调色 |
-| `nav` | `{ text, link, icon? }[]` | 顶部导航项；`icon` 为可选 Iconify 类名（会加入 UnoCSS safelist） |
-| `footer.since` | `number` | 页脚版权起始年份，默认 `2020`；版权行显示为「© 起始年 - 当前年 + 站点 favicon 作为品牌图标 + `siteConfig.author.name`」，桌面端宽度足够时与版本署名并排单行，窄屏自动居中换行 |
-| `footer.powered` | `boolean` | 是否显示页脚框架与主题署名，默认 `true`，文案为「由 Valaxy vX 驱动 \| 主题 - Pure vY」（版本号自动读取当前 Valaxy 与主题版本，链接使用主题强调色） |
-| `footer.social` | `{ name, link, icon }[]` | 页脚社交链接（Iconify 类名） |
-| `footer.beian` | `{ enable, icp }` | ICP 备案信息，`enable: true` 时显示 |
-| `home` | 对象 | 首页内容配置，见下文 |
-
-`outline` 等目录相关配置继承 Valaxy 默认主题配置，主题不重复定义。文章过期提示的阈值与开关使用 Valaxy 原生 `siteConfig.frontmatter.time_warning` 与文章 frontmatter `time_warning`，详见[文章 Frontmatter](/pure/guide/frontmatter)。
-
 ## 首页配置 `home`
 
-首页由 `themeConfig.home` 驱动，所有内容都属于站点自身，主题只负责渲染。
+首页由 `themeConfig.home` 驱动，所有内容都属于站点自身，主题只负责渲染；所有字段均可省略。
 
 | 字段 | 说明 |
 | --- | --- |
 | `avatar` | 首页头像（`public` 路径），缺省回退 `siteConfig.author.avatar` |
-| `author` | 首页展示的作者名，缺省取 `siteConfig.author.name` 或站点标题 |
-| `socials` | 品牌色社交图标栏，字段见下文 |
+| `author` | 首页展示的作者名，缺省回退 `siteConfig.author.name` 或站点标题 |
+| `socials` | 品牌色社交图标栏；**留空时回退** `siteConfig.social`（如需 `custom:*` 自绘图标、`darkColor` 或 `scale` 归一，请在此显式配置） |
 | `quote` | 随机语录：`{ enable, server, fallback }`；`server` 默认 `/quotes.json`，`fallback` 为字符串数组 |
-| `about` | 关于区块：`{ title, paragraphs, moreText, moreLink }`；`paragraphs` 支持简单 HTML（如 `del`、`br`） |
+| `about` | 关于区块：`{ title, paragraphs, moreText, moreLink }`；`paragraphs` 支持简单 HTML（如 `del`、`br`、链接） |
 | `projects` | 主要项目：`{ title, items }`；每个项目为 `{ title, description, link, image? }` |
-| `posts` | 首页文章列表：`{ title, limit, moreText, moreLink }`，`limit` 默认 `9` |
+| `posts` | 首页文章列表：`{ title, limit, moreText, moreLink }`，`limit` 默认 `9`；仍会跳过 `hide: 'index'`、`hide: true` 与 `hideOnPageTypes: home` 的文章 |
+
+- `about.moreLink`、`posts.moreLink` 为站内路由时使用 `RouterLink`，为外部链接（`https://…`）时自动渲染为普通 `<a>` 新标签页打开。
+- `about.title`、`about.moreText`、`projects.title`、`posts.title`、`posts.moreText` 未配置时使用主题语言包内置文案。
 
 ```ts
-home: {
-  avatar: '/images/avatar.webp',
-  author: '边缘星2020',
-  quote: {
-    enable: true,
-    server: '/quotes.json',
-    fallback: ['众星罗列夜明深，岩点孤灯月未沉'],
+// theme.config.ts
+export default defineThemeConfig({
+  home: {
+    avatar: '/images/avatar.webp',
+    author: '边缘星2020',
+    quote: {
+      enable: true,
+      server: '/quotes.json',
+      fallback: ['众星罗列夜明深，岩点孤灯月未沉'],
+    },
+    about: {
+      title: '关于',
+      paragraphs: ['个人简介', '更多介绍，支持 <a href="/about">链接</a> 等简单 HTML'],
+      moreText: '更多我的信息',
+      moreLink: '/about',
+    },
+    projects: {
+      title: '主要',
+      items: [
+        {
+          title: '项目名称',
+          description: '项目简介',
+          link: 'https://example.com',
+          image: '/images/projects/example.webp',
+        },
+      ],
+    },
+    posts: {
+      title: '文章',
+      limit: 9,
+      moreText: '更多我的文章',
+      moreLink: '/posts',
+    },
   },
-  about: {
-    title: '关于',
-    paragraphs: ['个人简介', '更多介绍'],
-    moreText: '更多我的信息',
-    moreLink: '/about',
-  },
-  projects: {
-    title: '主要',
-    items: [
-      {
-        title: '项目名称',
-        description: '项目简介',
-        link: 'https://example.com',
-        image: '/images/projects/example.webp',
-      },
-    ],
-  },
-  posts: {
-    title: '文章',
-    limit: 9,
-    moreText: '更多我的文章',
-    moreLink: '/posts',
-  },
-}
+})
 ```
 
-## 首页社交图标
+### 首页社交图标
 
 `home.socials` 的每一项支持：
 
@@ -114,7 +225,7 @@ interface PureHomeSocial {
 - `darkColor`：暗色模式下的图标颜色；缺省沿用 `color`（如 Steam 图标在暗色背景可改用浅色）。
 - `scale`：视觉缩放系数（默认 `1`），只缩放图标视觉，不改变布局盒尺寸，用于把不同设计密度的图标统一到相同视觉高度。
 
-### 内置自绘图标
+#### 内置自绘图标
 
 主题内置了常用平台的自绘 SVG 图标（`custom:*`），无需额外安装图标包：
 
@@ -145,12 +256,100 @@ home: {
 
 图标使用父级 `color` 渲染（SVG 内部为 `currentColor`），悬停时透明度降低；所有图标以 `1.5rem` 高度为基准，通过 `scale` 归一视觉高度。
 
+## 文章目录 `toc`
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `toc.enable` | `boolean` | `true` | 是否启用文章右侧目录与移动端目录抽屉；单篇仍可用 frontmatter `toc: false` 关闭 |
+| `toc.title` | `string` | 语言包 `pure.toc.title`（中文「目录」） | 目录标题，同时用于桌面目录、移动端目录抽屉 |
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  toc: {
+    enable: true,
+    title: '目录',
+  },
+})
+```
+
+## 文章行为 `post`
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `post.backTo` | `string` | `'/posts'` | 文章页顶部「返回」按钮指向；非文章页默认返回 `/terms` 或 `/`，单页可用 frontmatter `back` 覆盖 |
+| `post.copyright` | `boolean` | `true` | 是否显示文章底部版权框；需同时满足 `siteConfig.license.enabled !== false`，单篇可用 `copyright: false` 关闭 |
+| `post.share` | `('weibo' \| 'x' \| 'bluesky')[]` | `['weibo', 'x', 'bluesky']` | 版权框分享平台列表；设为 `[]` 时仅保留复制链接与二维码按钮 |
+
+版权框的协议名称与链接根据 `site.config.ts` 的 `license.type`、`license.language` 自动生成（如 `CC BY-NC-SA 4.0`），无需手写文案。
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  post: {
+    backTo: '/posts',
+    copyright: true,
+    share: ['weibo', 'x', 'bluesky'],
+  },
+})
+```
+
+## 界面开关 `features`
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `features.pageInfo` | `boolean` | `true` | 是否在文章头部与自定义页面自动显示「浏览 / 评论」信息栏（仍需启用评论并配置 Waline `serverURL`） |
+| `features.backToTop` | `boolean` | `true` | 是否显示页面滚动超过 300px 后的返回顶部按钮（显示阅读百分比，悬停切换为箭头） |
+| `features.highlightGradient` | `boolean` | `true` | 是否显示首页与文章页顶部的渐变光晕装饰 |
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  features: {
+    pageInfo: true,
+    backToTop: true,
+    highlightGradient: true,
+  },
+})
+```
+
+## SSG 动态路由 `ssg`
+
+主题提供 `/posts/[page]` 与 `/tags/[tag]` 两个动态路由。使用 SSG 构建时，主题会在 `theme/valaxy.config.ts` 中自动向 Vite 的 `ssgOptions.includedRoutes` 注入分页路由与标签路由，**站点无需再手写 `vite.config.ts`**。
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `ssg.enable` | `boolean` | `true` | 是否由主题自动注入分页与标签路由；设为 `false` 可完全接管 `ssgOptions.includedRoutes` |
+| `ssg.extraRoutes` | `string[]` | `[]` | 额外注入 SSG 渲染的站点路由（如自定义动态路由 `/series/1`），会在自动路由之后追加并去重 |
+
+自动注入规则：
+
+- 过滤包含 `:` 或 `*` 的动态路由；
+- 按 `siteConfig.pageSize`（默认 `10`）与文章总数计算页数，注入 `/posts/2` … `/posts/N`；
+- 扫描 `pages/posts/**/*.md` frontmatter 的 `tags`（支持行内数组、块列表与单值，跳过 `draft: true`），注入 `/tags/<tag>`；
+- 追加 `ssg.extraRoutes` 并去重。
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  ssg: {
+    enable: true,
+    extraRoutes: [],
+  },
+})
+```
+
+如需完全自定义 SSG 路由，可在 `theme.config.ts` 中设置 `ssg: { enable: false }`，并在 `valaxy.config.ts` 的 `vite.ssgOptions.includedRoutes`（或站点 `vite.config.ts`）中自行实现；详见[页面与布局](/pure/guide/layouts)。
+
 ## 其他相关站点配置
 
 以下配置位于 `site.config.ts` 或 `valaxy.config.ts` 顶层，但会直接影响主题渲染：
 
 - **时区**：`site.config.ts` 的 `timezone`（如 `Asia/Shanghai`）用于文章日期展示与 Valaxy 1.7.1 的 Feed / LLMS 日期解析；主题日期展示未配置时回退 `Asia/Shanghai`。
-- **搜索**：`site.config.ts` 的 `search.provider: 'fuse'` 与 `fuse` 选项，见[搜索（Fuse）](/pure/guide/search)。
-- **评论**：`site.config.ts` 的 `comment.enable`、`comment.lazy` 与 `valaxy-addon-waline`，见[评论（Waline）](/pure/guide/comments)。
+- **搜索**：`site.config.ts` 的 `search.provider: 'fuse'` 与 `fuse` 选项，见[搜索（Fuse）](/pure/guide/search)；顶栏搜索入口由 `theme.config.ts` 的 `header.search` 控制。
+- **评论**：`site.config.ts` 的 `comment.enable`、`comment.lazy` 与 `valaxy.config.ts` 的 `addons: [addonWaline(...)]`，见[评论（Waline）](/pure/guide/comments)。
 - **SEO 分享图**：`site.config.ts` 的 `seo.ogImage` 与 `valaxy.config.ts` 的 `features.extractFirstImage`，见[SEO 与分享](/pure/guide/seo)。
+- **许可证**：`site.config.ts` 的 `license.type`、`license.language`，决定版权框的协议名称与链接。
 - **外链箭头与代码折叠**：`valaxy.config.ts` 的 `markdown.externalLinks` 与 `site.config.ts` 的 `codeHeightLimit`，见[Markdown 与阅读体验](/pure/guide/markdown)。
+- **社交链接兜底**：`site.config.ts` 的 `social` 会在 `themeConfig.home.socials` 或 `themeConfig.footer.social` 留空时作为回退数据渲染。
+- **界面文案**：主题所有内置文案（返回、更多、目录、搜索占位符、评论加载、版权框提示等）位于主题语言包 `pure.*` 下，可在站点根目录 `locales/zh-CN.yml` / `locales/en.yml` 中按语言覆盖，见[国际化与本地化](/pure/guide/i18n)。

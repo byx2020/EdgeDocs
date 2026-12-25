@@ -63,11 +63,14 @@ export default defineValaxyConfig({
 `theme/App.vue` 会输出 `theme-color` 与 `msapplication-TileColor`，取值来自静态的 `themeConfig.colors.primary`（默认 `#9200D1`），避免暗色模式切换导致水合差异：
 
 ```ts
-themeConfig: {
+// theme.config.ts
+import { defineThemeConfig } from 'valaxy-theme-pure'
+
+export default defineThemeConfig({
   colors: {
     primary: '#9200D1',
   },
-}
+})
 ```
 
 ## 检查清单
