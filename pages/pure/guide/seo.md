@@ -41,7 +41,7 @@ import { defineSiteConfig } from 'valaxy'
 
 export default defineSiteConfig({
   seo: {
-    ogImage: '/images/social-card.png',
+    ogImage: '/images/social-card.jpg',
   },
 })
 ```

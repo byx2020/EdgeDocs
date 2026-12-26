@@ -7,7 +7,7 @@ export default defineSiteConfig({
   url: 'https://docs.byx2020.com/',
   description: '边缘星2020的文档站，收录 EdgeCloud、主题文档、自修室与 QQ 相关的四套文档。',
   seo: {
-    ogImage: '/images/social-card.png',
+    ogImage: '/images/social-card.jpg',
   },
   timezone: 'Asia/Shanghai',
   author: {

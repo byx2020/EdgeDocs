@@ -79,4 +79,4 @@ EC始终推荐任何有能力的群友[自行搭建qq机器人](/ec/other/bot)�
 
 ---
 
-![](/images/help/ec-invite.png)
+![](/images/help/ec-invite.webp)

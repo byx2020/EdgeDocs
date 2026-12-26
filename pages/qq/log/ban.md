@@ -28,29 +28,29 @@ Q群被封申诉渠道三(如果上面的不可用再用这个，需要在手机
 
 在你提交申诉之后，腾讯通常会让你等几天客服才会回复，在这期间不建议重复申诉，通常第一次申诉的结果都是失败的，不过也不要气馁，我也是申诉了四次，花了大半个月的时间，最后才成功恢复了群，最后祝大家都能成功恢复自己的群。
 
-![](/images/qq/ban/image0.png)
+![](/images/qq/ban/image0.webp)
 
-![](/images/qq/ban/image1.png)
+![](/images/qq/ban/image1.webp)
 
-![](/images/qq/ban/image2.png)
+![](/images/qq/ban/image2.webp)
 
-![](/images/qq/ban/image3.png)
+![](/images/qq/ban/image3.webp)
 
-![](/images/qq/ban/image4.png)
+![](/images/qq/ban/image4.webp)
 
 ## 找回被炸群群友的方法
 
 最后，补充一个找回被炸群群友的方法，首先你需要建一个新群，然后进入群聊设置界面，点击“邀请”
 
-![](/images/qq/ban/image0.jpg)
+![](/images/qq/ban/invite-step1.webp)
 
 再点击“从群聊中选择”
 
-![](/images/qq/ban/image1.jpg)
+![](/images/qq/ban/invite-step2.webp)
 
 然后输入被炸群的群号或者群名，再点击对应的结果，即可进入选择群友的界面
 
-![](/images/qq/ban/image2.jpg)
+![](/images/qq/ban/invite-step3.webp)
 
 这个方法在电脑上也是可用的，原理都是一样。
 
