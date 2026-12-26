@@ -161,12 +161,13 @@ export default defineThemeConfig({
 | `avatarAnimated` | 可选动态头像地址（建议 Animated WebP 并用内容哈希命名）。`avatar` 随 HTML 立即显示，动态图在 `load` 后空闲时段低优先级加载，解码完成后淡入循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络或加载失败时只保留静态首帧，不阻塞首屏、不自动重试 |
 | `author` | 首页展示的作者名，缺省回退 `siteConfig.author.name` 或站点标题 |
 | `socials` | 品牌色社交图标栏；**未配置时回退** `siteConfig.social`，显式设为 `[]` 则不显示（如需 `custom:*` 自绘图标、`darkColor` 或 `scale` 归一，请在此显式配置） |
-| `quote` | 随机语录：`{ enable, server, fallback }`；`server` 默认 `/quotes.json`，`fallback` 为字符串数组 |
+| `quote` | 随机语录：`{ enable, server, fallback, refresh }`；`server` 默认 `/quotes.json`，`fallback` 为字符串数组；`refresh` 为重访刷新开关（见下方说明），默认关闭 |
 | `about` | 关于区块：`{ title, paragraphs, moreText, moreLink }`；`paragraphs` 支持简单 HTML（如 `del`、`br`、链接） |
 | `projects` | 主要项目：`{ title, items }`；每个项目为 `{ title, description, link, image? }` |
 | `posts` | 首页文章列表：`{ title, limit, moreText, moreLink }`，`limit` 默认 `9`；仍会跳过 `hide: 'index'`、`hide: true` 与 `hideOnPageTypes: home` 的文章 |
 
 - 动态头像采用两层结构：`avatar` 使用 `loading="eager"` 与 `fetchpriority="high"` 立即显示首帧；`avatarAnimated` 仅在页面加载完成且浏览器空闲后创建单个低优先级请求，解码完成后淡入叠在首帧之上（约 200ms 透明度过渡）。动画层固定在同一 7rem 圆形盒内，不产生布局跳动；离开再返回首页会复用会话内已就绪状态，不重复请求。需要一张与动画第 1 帧一致的静态海报，以及一份 Animated WebP 动画文件（建议带内容哈希文件名并配置长期缓存）。
+- 语录重访刷新（`quote.refresh`）：默认关闭，关闭时每次挂载首页都会请求语录并随机选择一条（原有行为）；设为 `true` 或 `{ enable: true }` 后，首次进入仍随机选择，之后每次返回/重新进入首页会排除上次显示的句子再随机，尽量保证换一条，并在会话内缓存去重后的语录列表（返回首页不再重复请求 `quotes.json`）。可用 `{ enable: true, onRevisit: false }` 保留缓存但不强制换句。该能力仅在客户端执行，SSR 仍输出 `fallback` 首句，不改变首屏 HTML 与 SEO；不监听页面滚动或浏览器标签页切换，若需要“滚动离开视口后刷新”得另行开启离屏监听。语录固定单行省略展示，长句不会在切换时引起移动端换行和页面高度跳动。
 - `about.moreLink`、`posts.moreLink` 为站内路由时使用 `RouterLink`，为外部链接（`https://…`）时自动渲染为普通 `<a>` 新标签页打开。
 - `about.title`、`about.moreText`、`projects.title`、`posts.title`、`posts.moreText` 未配置时使用主题语言包内置文案。
 
@@ -182,6 +183,8 @@ export default defineThemeConfig({
       enable: true,
       server: '/quotes.json',
       fallback: ['众星罗列夜明深，岩点孤灯月未沉'],
+      // 可选：返回/重新进入首页时换一条不同于上次的语录（true 等价于 { enable: true }）
+      refresh: true,
     },
     about: {
       title: '关于',
