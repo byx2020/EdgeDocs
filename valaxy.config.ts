@@ -10,6 +10,31 @@ export default defineValaxyConfig<PressTheme.Config>({
     cssI18n: false,
   },
 
+  // 自定义构建产物文件名：规避本地搜索索引 chunk 文件名中的 "@" 引发的 307 重定向。
+  // 背景：Valaxy 内置本地搜索插件（localSearchPlugin）会以虚拟模块 "@localSearchIndex"
+  // 及 "@localSearchIndex<locale>" 生成索引入口与索引数据，默认输出名形如
+  // assets/@localSearchIndex.[hash].js。Cloudflare 静态资源服务在匹配文件前会将路径中的
+  // "@" 规范化为 "%40" 并返回 307，浏览器需再请求一次 %40 路径才能拿到文件，
+  // 导致首次打开搜索弹窗时每个索引 chunk 都多一次重定向往返。
+  // 设计意图：只把 "@" 前缀替换为可读的 "localSearchIndex"，仍保留 /assets 目录与内容哈希，
+  // 其余 chunk 维持 Valaxy 默认命名（assets/[name].[hash].js），不改源码 import、不影响搜索逻辑。
+  // 维护提示：此规则依赖 chunk 名以 "@localSearchIndex" 开头；若未来 Valaxy 调整虚拟模块命名，
+  // 规则匹配不到时只会退回原有 307 行为，不会破坏构建或搜索功能，升级后检查产物文件名即可。
+  vite: {
+    build: {
+      rolldownOptions: {
+        output: {
+          chunkFileNames(chunk) {
+            // 仅去掉本地搜索索引 chunk 的 "@" 前缀（slice(1)），其余 chunk 保持默认命名
+            if (chunk.name.startsWith('@localSearchIndex'))
+              return `assets/${chunk.name.slice(1)}.[hash].js`
+            return 'assets/[name].[hash].js'
+          },
+        },
+      },
+    },
+  },
+
   themeConfig: {
     logo: '/favicon/document-purple.svg',
     colors: {
