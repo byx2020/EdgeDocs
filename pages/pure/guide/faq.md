@@ -5,7 +5,7 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 
 ## 兼容性与限制
 
-- **版本基线**：Valaxy `1.7.1` 为当前开发基线，主题 `0.2.0` 起采用配置集中化方案（`site.config.ts` / `theme.config.ts` / `valaxy.config.ts` / 可选 `vite.config.ts`），`0.2.1` 修正主色派生变量、SSG 路由优先级与若干边界行为，`0.2.2` 优化首屏首个项目图与列表首张封面的加载优先级；peer 依赖 `>=1.0.0-rc.11 <2`；Vue `^3.5.41`、Vue Router `^5.0.3`、`@waline/client ^3.18.0`。
+- **版本基线**：Valaxy `1.7.1` 为当前开发基线，主题 `0.2.0` 起采用配置集中化方案（`site.config.ts` / `theme.config.ts` / `valaxy.config.ts` / 可选 `vite.config.ts`），`0.2.1` 修正主色派生变量、SSG 路由优先级与若干边界行为，`0.2.2` 优化首屏首个项目图与列表首张封面的加载优先级，`0.2.3` 新增首页渐进动态头像（`home.avatarAnimated`）；peer 依赖 `>=1.0.0-rc.11 <2`；Vue `^3.5.41`、Vue Router `^5.0.3`、`@waline/client ^3.18.0`。
 - **日期与时区**：Valaxy 1.7.1 起 Feeds 与 LLMS 对无时区日期按站点 `timezone` 解析并按站点日历日输出；Pure 主题的日期展示沿用站点 `timezone`，未配置时回退 `Asia/Shanghai`。
 - **图片**：主题暂未做响应式尺寸/WebP 优化（沿用站点源文件），Valaxy 无 `astro:assets`。
 - **目录与抽屉**：目录高亮与移动端抽屉依赖 `useOutline()` 与客户端挂载后生成；SSR HTML 先输出正文与标题，客户端接管后补齐目录交互。
@@ -80,6 +80,7 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 - 导航外链默认在新标签页打开并附带 `rel="noopener noreferrer"`（`target: '_self'` 可改回当前页）；版权框会尊重 `siteConfig.license.enabled: false` 与单篇 frontmatter `copyright: false`；
 - 标签页不再重复解码 URL 参数，含空格、`#`、`?`、`%` 等字符的标签可正常匹配；SSG 标签路由统一编码；含 `/`、`\`、`.`、`..` 的标签不生成静态页；
 - 0.2.2 起首页首个项目图与文章列表首张封面使用 `loading="eager"` 与 `fetchpriority="high"`，其余图片保持 `loading="lazy"`，用于改善首屏 LCP。
+- 0.2.3 新增可选 `home.avatarAnimated`：`home.avatar` 作为首帧海报随 HTML 立即显示，动态图在页面 `load` 后的浏览器空闲时段低优先级加载，解码完成后淡入并循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络不请求动画，加载失败保持静态首帧且单次会话不重试；未配置 `avatarAnimated` 时行为与 0.2.2 完全一致。
 
 ### 首页看不到某篇文章？
 

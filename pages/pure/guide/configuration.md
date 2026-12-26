@@ -157,7 +157,8 @@ export default defineThemeConfig({
 
 | 字段 | 说明 |
 | --- | --- |
-| `avatar` | 首页头像（`public` 路径），缺省回退 `siteConfig.author.avatar` |
+| `avatar` | 首页头像（`public` 路径），缺省回退 `siteConfig.author.avatar`；配置 `avatarAnimated` 时作为首帧海报与失败兜底 |
+| `avatarAnimated` | 可选动态头像地址（建议 Animated WebP 并用内容哈希命名）。`avatar` 随 HTML 立即显示，动态图在 `load` 后空闲时段低优先级加载，解码完成后淡入循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络或加载失败时只保留静态首帧，不阻塞首屏、不自动重试 |
 | `author` | 首页展示的作者名，缺省回退 `siteConfig.author.name` 或站点标题 |
 | `socials` | 品牌色社交图标栏；**未配置时回退** `siteConfig.social`，显式设为 `[]` 则不显示（如需 `custom:*` 自绘图标、`darkColor` 或 `scale` 归一，请在此显式配置） |
 | `quote` | 随机语录：`{ enable, server, fallback }`；`server` 默认 `/quotes.json`，`fallback` 为字符串数组 |
@@ -165,6 +166,7 @@ export default defineThemeConfig({
 | `projects` | 主要项目：`{ title, items }`；每个项目为 `{ title, description, link, image? }` |
 | `posts` | 首页文章列表：`{ title, limit, moreText, moreLink }`，`limit` 默认 `9`；仍会跳过 `hide: 'index'`、`hide: true` 与 `hideOnPageTypes: home` 的文章 |
 
+- 动态头像采用两层结构：`avatar` 使用 `loading="eager"` 与 `fetchpriority="high"` 立即显示首帧；`avatarAnimated` 仅在页面加载完成且浏览器空闲后创建单个低优先级请求，解码完成后淡入叠在首帧之上（约 200ms 透明度过渡）。动画层固定在同一 7rem 圆形盒内，不产生布局跳动；离开再返回首页会复用会话内已就绪状态，不重复请求。需要一张与动画第 1 帧一致的静态海报，以及一份 Animated WebP 动画文件（建议带内容哈希文件名并配置长期缓存）。
 - `about.moreLink`、`posts.moreLink` 为站内路由时使用 `RouterLink`，为外部链接（`https://…`）时自动渲染为普通 `<a>` 新标签页打开。
 - `about.title`、`about.moreText`、`projects.title`、`posts.title`、`posts.moreText` 未配置时使用主题语言包内置文案。
 
@@ -173,6 +175,8 @@ export default defineThemeConfig({
 export default defineThemeConfig({
   home: {
     avatar: '/images/avatar.webp',
+    // 可选：动态头像（Animated WebP，首帧海报由 avatar 提供，动画在页面加载完成后空闲加载）
+    avatarAnimated: '/images/avatar-anim.<hash>.webp',
     author: '边缘星2020',
     quote: {
       enable: true,
