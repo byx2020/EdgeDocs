@@ -5,7 +5,7 @@ description: '阅读时长、目录抽屉、外链箭头、长代码块折叠、
 
 ## 阅读时长
 
-主题直接使用 Valaxy 原生 `statistics` 统计阅读时长与字数，不再维护自定义统计钩子。站点在 `site.config.ts` 中启用后，Valaxy 会基于原始 Markdown 文本统计中英文数量并写入 `readingTime` / `wordCount`，主题读取 `readingTime` 显示在文章元信息中（`X min`）。
+主题直接使用 Valaxy 原生 `statistics` 统计阅读时长与字数，不再维护自定义统计钩子。站点在 `site.config.ts` 中启用后，Valaxy 会基于原始 Markdown 文本统计中英文数量并写入 `readingTime` / `wordCount`；主题自 0.3.0 起在文章页与文章列表元信息中同时展示字数（`X 字`）和阅读时长（`X 分钟`，达到 1 小时显示 `X 小时` 或 `X 小时 Y 分钟`）。
 
 ```ts
 export default defineSiteConfig({

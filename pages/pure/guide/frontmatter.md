@@ -73,9 +73,11 @@ hideOnPageTypes: home
 主题默认使用 Valaxy 原生 `statistics` 统计阅读时长与字数（详见[Markdown 与阅读体验](/pure/guide/markdown)）；站点可通过 `site.config.ts` 的 `statistics.readTime.speed` 调整每分钟阅读速度。如果文章显式写了 `readingTime` 或 `wordCount`，则优先使用 frontmatter 中的值：
 
 ```yaml
-readingTime: 5
-wordCount: 1200
+readingTime: 5    # 显示为 5 分钟
+wordCount: 1200   # 显示为 1200 字
 ```
+
+阅读时长超过 60 分钟时会进位为中文小时表述，如 `75` → `1 小时 15 分钟`；`wordCount` 由 Valaxy `statistics` 生成时可能为 `1.2k` 这类缩写，主题会按 `1.2k 字` 原样追加单位。
 
 ## 文章过期提示 `time_warning`
 
