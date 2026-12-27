@@ -81,6 +81,7 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 - 标签页不再重复解码 URL 参数，含空格、`#`、`?`、`%` 等字符的标签可正常匹配；SSG 标签路由统一编码；含 `/`、`\`、`.`、`..` 的标签不生成静态页；
 - 0.2.2 起首页首个项目图与文章列表首张封面使用 `loading="eager"` 与 `fetchpriority="high"`，其余图片保持 `loading="lazy"`，用于改善首屏 LCP。
 - 0.2.4 新增可选 `home.quote.refresh`：默认关闭时保持原有每次挂载随机语录的行为；开启后返回/重新进入首页会排除上次句子优先换一条，并会话内缓存去重后的语录列表避免重复请求。SSR 仍输出兜底首句，语录单行省略以避免切换时布局跳动。
+- 0.2.5 统一全站字体栈：标题与正文均使用 `--va-font-family-base`（中文字体前置于 Roboto 等拉丁字体），并让 `--va-font-sans` 指向同一栈，修复手机端文章页与关于页标题显示楷体、正文黑体的不一致；`PurePostTitle`、页面标题与 Markdown 标题显式声明该字体，避免被移动浏览器默认标题字体覆盖。
 - 0.2.3 新增可选 `home.avatarAnimated`：`home.avatar` 作为首帧海报随 HTML 立即显示，动态图在页面 `load` 后的浏览器空闲时段低优先级加载，解码完成后淡入并循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络不请求动画，加载失败保持静态首帧且单次会话不重试；未配置 `avatarAnimated` 时行为与 0.2.2 完全一致。
 
 ### 首页看不到某篇文章？
