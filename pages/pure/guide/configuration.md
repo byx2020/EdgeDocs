@@ -168,7 +168,7 @@ export default defineThemeConfig({
 
 - 动态头像采用两层结构：`avatar` 使用 `loading="eager"` 与 `fetchpriority="high"` 立即显示首帧；`avatarAnimated` 仅在页面加载完成且浏览器空闲后创建单个低优先级请求，解码完成后淡入叠在首帧之上（约 200ms 透明度过渡）。动画层固定在同一 7rem 圆形盒内，不产生布局跳动；离开再返回首页会复用会话内已就绪状态，不重复请求。需要一张与动画第 1 帧一致的静态海报，以及一份 Animated WebP 动画文件（建议带内容哈希文件名并配置长期缓存）。
 - 语录重访刷新（`quote.refresh`）：默认关闭，关闭时每次挂载首页都会请求语录并随机选择一条（原有行为）；设为 `true` 或 `{ enable: true }` 后，首次进入仍随机选择，之后每次返回/重新进入首页会排除上次显示的句子再随机，尽量保证换一条，并在会话内缓存去重后的语录列表（返回首页不再重复请求 `quotes.json`）。可用 `{ enable: true, onRevisit: false }` 保留缓存但不强制换句。该能力仅在客户端执行，SSR 仍输出 `fallback` 首句，不改变首屏 HTML 与 SEO；不监听页面滚动或浏览器标签页切换，若需要“滚动离开视口后刷新”得另行开启离屏监听。语录固定单行省略展示，长句不会在切换时引起移动端换行和页面高度跳动。
-- 字体：全站标题与正文统一使用 `--va-font-family-base`（`-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", Roboto, "Helvetica Neue", sans-serif`），`--va-font-sans` 指向同一栈；0.2.5 起修复移动端文章页与关于页标题显示手机原生楷体、正文显示黑体的字体不一致。
+- 字体（0.2.6 起）：默认不强制某款字体，全站标题与正文共用 `--va-font-family-base`，优先用户设备当前系统字体（`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial`；国产 Android ROM 中 `Roboto` / `Arial` 会映射到用户当前系统主题字体），仅当系统字体缺少对应字形时由浏览器按字符回退到黑体类托底（`PingFang SC`、`Hiragino Sans GB`、`Microsoft YaHei`、`Noto Sans CJK SC`、`Noto Sans SC`、`Source Han Sans SC`，最后 `sans-serif`）；`--va-font-sans` 指向同一栈。检测由浏览器按字符自动完成，不加载 Web Font、不执行 JS 字体探测；如需强制统一字体，在站点样式中覆盖 `--va-font-family-base` 即可。
 - `about.moreLink`、`posts.moreLink` 为站内路由时使用 `RouterLink`，为外部链接（`https://…`）时自动渲染为普通 `<a>` 新标签页打开。
 - `about.title`、`about.moreText`、`projects.title`、`posts.title`、`posts.moreText` 未配置时使用主题语言包内置文案。
 
