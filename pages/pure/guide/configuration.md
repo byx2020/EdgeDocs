@@ -320,6 +320,7 @@ export default defineThemeConfig({
 | `post.backTo` | `string` | `'/posts'` | 文章页顶部「返回」按钮指向；非文章页默认返回 `/terms` 或 `/`，单页可用 frontmatter `back` 覆盖 |
 | `post.copyright` | `boolean` | `true` | 是否显示文章底部版权框；需同时满足 `siteConfig.license.enabled !== false`，单篇可用 `copyright: false` 关闭 |
 | `post.share` | `('weibo' \| 'x' \| 'bluesky')[]` | `['weibo', 'x', 'bluesky']` | 版权框分享平台列表；设为 `[]` 时仅保留复制链接与二维码按钮 |
+| `post.firstLineIndent` | `boolean` | `false` | 全站文章正文首行缩进开关；开启后正文与引用块段落统一缩进 `2em` 并清理段首原有空白，单篇可用 frontmatter `firstLineIndent` 覆盖 |
 
 版权框的协议名称与链接根据 `site.config.ts` 的 `license.type`、`license.language` 自动生成（如 `CC BY-NC-SA 4.0`），无需手写文案。
 
@@ -330,8 +331,45 @@ export default defineThemeConfig({
     backTo: '/posts',
     copyright: true,
     share: ['weibo', 'x', 'bluesky'],
+    // 全站文章正文首行缩进，默认关闭
+    // firstLineIndent: true,
   },
 })
+```
+
+### 文章首行缩进 `firstLineIndent`
+
+文章排版支持「全站默认 + 单篇覆盖」两层配置（0.2.8 起），配置入口分别为 `theme.config.ts` 的 `post.firstLineIndent` 与文章 frontmatter 的 `firstLineIndent`：
+
+| 全站 `post.firstLineIndent` | 单篇 `firstLineIndent` | 最终效果 |
+| --- | --- | --- |
+| `false` / 未配置 | 未配置 | 不缩进，不清理段首空格（默认，保持原有排版） |
+| `true` | 未配置 | 缩进并清理段首空格 |
+| `true` | `false` | **不缩进，也不清理段首空格**（单篇关闭优先级最高） |
+| `false` / 未配置 | `true` | 缩进并清理段首空格（单篇开启可覆盖全站关闭） |
+
+启用后的处理规则：
+
+- 每个正文顶层段落与引用块内段落统一添加 `2em`（两个汉字宽度）的首行缩进；
+- 若段首已存在全角/半角空格、制表符、不换行空格（含 `&nbsp;`）或零宽空格，会在 Markdown 解析阶段先移除这些原有空白，再统一使用主题缩进，避免出现「双倍缩进」；
+- 列表项、提示/自定义容器、脚注、表格与代码块内的段落保持原样，不参与缩进与空白清理；
+- 单篇关闭时不做任何缩进处理，也不清理段首空格；
+- 缩进与清理均在构建期完成（SSG 与客户端一致），不增加运行时 JS；修改配置后需重新构建站点或重启开发服务器。
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  post: {
+    firstLineIndent: true, // 全站开启
+  },
+})
+```
+
+```yaml
+# 单篇文章 frontmatter：单独关闭（不缩进，也不清理段首空格）
+firstLineIndent: false
+# 或全站关闭时，单篇单独开启
+# firstLineIndent: true
 ```
 
 ## 界面开关 `features`

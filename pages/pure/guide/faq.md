@@ -44,6 +44,32 @@ export default defineThemeConfig({
 - 设置后全站统一用于标题、正文与界面文字；若配置中未写通用族（`serif` / `sans-serif` 等），主题内置系统字体栈会追加在其后作为缺字/未安装兜底；显式写入通用族则按填写的字体栈原样生效。
 - 代码块、行内代码与日期等仍使用原有等宽字体，不受 `font` 影响；修改后需重新构建站点或重启开发服务器。完整优先级规则见[主题配置 · 全站字体](/pure/guide/configuration#全站字体-font)。
 
+### 如何开启文章首行缩进？单篇如何关闭？
+
+全站开启：在站点根目录 `theme.config.ts` 设置 `post.firstLineIndent: true`（默认 `false` 关闭）：
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  post: {
+    firstLineIndent: true,
+  },
+})
+```
+
+单篇覆盖：在文章 frontmatter 中设置 `firstLineIndent`，优先级高于全站默认值：
+
+```yaml
+---
+# 全站开启时单独关闭本篇：不缩进，也不清理段首原有空格/制表符
+firstLineIndent: false
+# 或全站关闭时单独开启本篇：缩进并清理段首原有空格/制表符
+# firstLineIndent: true
+---
+```
+
+启用后正文与引用块段落统一缩进两个字符（`2em`）；段首已有的全角/半角空格、制表符、`&nbsp;` 与零宽空格会被清理并替换为统一缩进，避免双倍缩进；列表项、提示容器、脚注与表格不参与。完整规则见[主题配置 · 文章首行缩进](/pure/guide/configuration)。
+
 ### 导航里的外链怎么在新标签页打开？
 
 主题会自动识别外链（`https://…`、`//…`、`mailto:`、`tel:`）并默认使用 `_blank` 与 `rel="noopener noreferrer"`；站内路由使用 `RouterLink`。如需显式控制外链打开方式，可在外链导航项上写 `target: '_self'` 或 `target: '_blank'`（`target` 对站内路由不生效）。
@@ -100,6 +126,7 @@ export default defineThemeConfig({
 - 0.2.4 新增可选 `home.quote.refresh`：默认关闭时保持原有每次挂载随机语录的行为；开启后返回/重新进入首页会排除上次句子优先换一条，并会话内缓存去重后的语录列表避免重复请求。SSR 仍输出兜底首句，语录单行省略以避免切换时布局跳动。
 - 0.2.6 调整字体策略为“系统字体优先”：默认不强制黑体，`--va-font-family-base` 先列系统字体别名（`-apple-system`、`BlinkMacSystemFont`、`Segoe UI`、`Roboto`、`Helvetica Neue`、`Arial`），再列中文黑体托底；系统字体（如手机楷体）能显示的字优先使用系统字体，仅缺字时由浏览器按字符回退黑体。不引入 Web Font 或 JS 探测；0.2.7 起需要强制字体时在 `theme.config.ts` 设置 `font`（仍可覆盖 `--va-font-family-base`）。
 - 0.2.7 新增全站字体配置项 `font`（`theme.config.ts`）：填写字体名、字体名数组或完整 CSS 栈即可全局统一主题字体，构建时注入 `--va-font-family-base` / `--va-font-sans`；未配置、留空或无效时回退 0.2.6 的系统字体优先栈；配置字体未含通用族时默认系统字体栈自动追加为兜底，显式包含通用族（`serif` / `sans-serif` 等）则按填写字体栈原样生效；代码块等宽字体不受影响。
+- 0.2.8 新增文章首行缩进：全站由 `theme.config.ts` 的 `post.firstLineIndent` 控制（默认 `false`），单篇用 frontmatter `firstLineIndent` 覆盖且优先级更高；开启后正文顶层段落与引用块段落统一缩进 `2em`，并移除段首原有的空格/制表符/不换行空格/零宽空格，列表项、提示容器、脚注与表格保持原样；单篇关闭时不做任何处理，也不清理空格。
 - 0.2.5 统一全站字体栈：标题与正文均使用 `--va-font-family-base`（中文字体前置于 Roboto 等拉丁字体），并让 `--va-font-sans` 指向同一栈，修复手机端文章页与关于页标题显示楷体、正文黑体的不一致；`PurePostTitle`、页面标题与 Markdown 标题显式声明该字体，避免被移动浏览器默认标题字体覆盖。
 - 0.2.3 新增可选 `home.avatarAnimated`：`home.avatar` 作为首帧海报随 HTML 立即显示，动态图在页面 `load` 后的浏览器空闲时段低优先级加载，解码完成后淡入并循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络不请求动画，加载失败保持静态首帧且单次会话不重试；未配置 `avatarAnimated` 时行为与 0.2.2 完全一致。
 

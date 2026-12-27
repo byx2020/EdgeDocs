@@ -5,7 +5,7 @@ description: 'Valaxy Theme Pure 的文章 frontmatter 字段：原生字段、he
 
 ## 原生字段
 
-文章沿用 Valaxy 原生 frontmatter 字段：`title`、`date`、`updated`、`tags`、`categories`、`description`、`hide`、`draft`、`top`、`comment` 等。主题额外扩展了 `heroImage`、`language`、`hideOnPageTypes`、`toc`、`back`、`copyright` 与 `time_warning`。
+文章沿用 Valaxy 原生 frontmatter 字段：`title`、`date`、`updated`、`tags`、`categories`、`description`、`hide`、`draft`、`top`、`comment` 等。主题额外扩展了 `heroImage`、`language`、`hideOnPageTypes`、`toc`、`back`、`copyright`、`firstLineIndent` 与 `time_warning`。
 
 一个完整的文章示例：
 
@@ -124,6 +124,7 @@ copyright: false
 - `toc`：`false` 时隐藏右侧目录与移动端目录抽屉；缺省跟随 `themeConfig.toc.enable`。
 - `back`：任意页面（含自定义页面）的返回按钮目标路径；缺省时文章页取 `themeConfig.post.backTo`，非文章页取 `/terms` 前缀对应的 `/terms` 或 `/`。
 - `copyright`：`false` 时隐藏文章底部版权与分享框；缺省跟随 `themeConfig.post.copyright` 与站点 `license.enabled`。
+- `firstLineIndent`：`boolean`，单篇覆盖 `themeConfig.post.firstLineIndent`（见[主题配置 · 文章首行缩进](/pure/guide/configuration)）。`false` 时该篇不缩进且不清理段首空格；`true` 时即使全站关闭也会启用缩进并清理段首原有空格/制表符。
 
 ## 评论开关
 
