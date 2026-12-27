@@ -116,6 +116,12 @@ firstLineIndent: false
 | 修改文章页返回按钮指向 | `post: { backTo: '/posts' }`；单篇用 frontmatter `back` |
 | 隐藏顶栏搜索入口 | `header: { search: false }`（`'auto'` 跟随 `search.enable`） |
 
+### 文章语言标识为什么有时显示、有时不显示？
+
+自 0.2.11 起，文章页和文章列表的语言标识会根据访问者浏览器语言自动隐藏：当浏览器语言与文章语言一致（按基础语言比较，`中文` / `zh-CN` / `zh-TW` 均视为 `zh`）时不再显示；语言不一致时保持显示。检测在客户端完成，使用 `navigator.languages` 与 `navigator.language`，浏览器语言通常跟随系统语言；无额外网络请求。
+
+如果文章未设置 frontmatter `language`，主题会使用 `site.config.ts` 的 `lang` 作为该文章的语言（如 `zh-CN` → 中文、`en` → English、`ja` → 日本語）；文章显式设置的 `language` 始终优先。详见[主题配置](/pure/guide/configuration)与 [Frontmatter](/pure/guide/frontmatter)。
+
 ### 如何修改返回、目录、搜索框等界面文案？支持哪些语言？
 
 主题所有内置文案位于语言包 `pure.*` 下（`theme/locales/zh-CN.yml`、`en.yml`）。在站点根目录新建 `locales/zh-CN.yml`，按相同结构覆盖需要修改的键即可，无需改动主题源码；目录标题也可直接用 `theme.config.ts` 的 `toc.title` 设置。详见[国际化与本地化](/pure/guide/i18n)。
@@ -147,6 +153,7 @@ firstLineIndent: false
 - 0.2.8 新增文章首行缩进：全站由 `theme.config.ts` 的 `post.firstLineIndent` 控制（默认 `false`），单篇用 frontmatter `firstLineIndent` 覆盖且优先级更高；开启后正文顶层段落与引用块段落统一缩进 `2em`，并移除段首原有的空格/制表符/不换行空格/零宽空格，列表项、提示容器、脚注与表格保持原样；单篇关闭时不做任何处理，也不清理空格。
 - 0.2.9 新增全站日期格式配置 `dateFormat`（`theme.config.ts`）：默认 `yyyy年MM月dd日`，支持 `yyyy/MM/dd`、`yyyy-MM-dd` 等（占位符 `yyyy`/`MM`/`dd`，兼容大写 `YYYY`/`DD`）；覆盖首页/列表、文章页、版权框与 `PureTimeline` 时间线；未配置或格式无效回退默认格式；文章发布日期与更新日期为同一天时只显示发布日期；正文手写日期、相对时间提示、页脚年份与 Waline 评论时间不受影响。
 - 0.2.10 文章页日期文案「更新于」改为「编辑于」；存在独立编辑日期时默认只显示编辑日期，点击日期在编辑日期与发布日期间切换，再次点击切回；无编辑日期或与发布日期同一天时固定显示发布日期，列表、归档与版权框日期不变。
+- 0.2.11 新增文章语言标识智能隐藏与语言兜底：文章未设置 `language` 时回退 `site.config.ts` 的 `lang`（`zh-CN` → 中文等）；文章页与文章列表基于 `navigator.languages` 等客户端语言偏好判断，用户语言与文章语言一致时隐藏语言标识，不一致时显示；不增加请求与阻塞脚本。
 - 0.2.5 统一全站字体栈：标题与正文均使用 `--va-font-family-base`（中文字体前置于 Roboto 等拉丁字体），并让 `--va-font-sans` 指向同一栈，修复手机端文章页与关于页标题显示楷体、正文黑体的不一致；`PurePostTitle`、页面标题与 Markdown 标题显式声明该字体，避免被移动浏览器默认标题字体覆盖。
 - 0.2.3 新增可选 `home.avatarAnimated`：`home.avatar` 作为首帧海报随 HTML 立即显示，动态图在页面 `load` 后的浏览器空闲时段低优先级加载，解码完成后淡入并循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络不请求动画，加载失败保持静态首帧且单次会话不重试；未配置 `avatarAnimated` 时行为与 0.2.2 完全一致。
 

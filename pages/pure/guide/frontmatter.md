@@ -51,6 +51,8 @@ heroImage:
 language: 中文
 ```
 
+- 未设置或为空时，回退 `site.config.ts` 的 `lang`（如 `zh-CN` → `中文`、`en` → `English`、`ja` → `日本語`）；显式设置的 `language` 始终优先。
+- 0.2.11 起支持按用户浏览器语言自动隐藏：当用户浏览器语言与文章语言一致（按基础语言比较，如 `中文` 与 `zh-CN` / `zh-TW` 视为一致）时，文章页头与文章列表不再显示该语言标识；语言不同（如中文站点文章被英文浏览器访问）时继续显示。详见[主题配置 · 文章语言标识与语言兜底](/pure/guide/configuration)。
 ## 页面级隐藏 `hideOnPageTypes`
 
 主题自定义的 frontmatter 字段，用于控制文章在哪些主题页面列表中隐藏。当前仅 `home` 生效：
