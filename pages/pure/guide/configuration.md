@@ -1,6 +1,6 @@
 ---
 title: '主题配置'
-description: 'Valaxy Theme Pure 的配置入口与 ThemeConfig 字段：主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 动态路由。'
+description: 'Valaxy Theme Pure 的配置入口与 ThemeConfig 字段：全站字体、主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 动态路由。'
 ---
 
 ## 配置入口与分工
@@ -10,7 +10,7 @@ description: 'Valaxy Theme Pure 的配置入口与 ThemeConfig 字段：主题�
 | 文件 | 负责内容 | 必需 |
 | --- | --- | --- |
 | `site.config.ts` | 站点身份与通用设置：标题、描述、URL、语言、时区、作者、头像、社交链接、搜索、评论、统计、MediumZoom 等（Valaxy 原生 `defineSiteConfig`） | 推荐 |
-| `theme.config.ts` | Pure 主题专属配置：主题色、导航、页脚、首页内容、目录、文章行为、界面开关、SSG 动态路由（`defineThemeConfig` / `ThemeConfig`） | 推荐 |
+| `theme.config.ts` | Pure 主题专属配置：全站字体、主题色、导航、页脚、首页内容、目录、文章行为、界面开关、SSG 动态路由（`defineThemeConfig` / `ThemeConfig`） | 推荐 |
 | `valaxy.config.ts` | 启用主题 `theme: 'pure'`，以及框架能力：`features`、`markdown`、`addons` 等（Valaxy 原生 `defineValaxyConfig`）；也可以在此写 `themeConfig` | 必需 |
 | `vite.config.ts` | 可选的 Vite 插件或构建参数；主题默认提供 SSG 分页与标签路由，通常无需配置。若在此自定义 `ssgOptions.includedRoutes`，会覆盖主题默认注入 | 可选 |
 
@@ -91,6 +91,37 @@ export default defineThemeConfig({
 })
 ```
 
+## 全站字体 `font`
+
+需要强制统一全站字体时，只需在 `theme.config.ts` 中设置一个 `font` 选项（0.2.7 起），无需再手写 CSS 覆盖 `--va-font-family-base`。主题会在构建时把它解析为字体栈并注入 `--va-font-family-base` / `--va-font-sans`，全局作用于标题、正文、页面文案与 Waline 评论；代码块、行内代码、日期等原有等宽字体区域保持不变。
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `font` | `string \| string[]` | 未配置（系统字体优先栈） | 全站统一字体：可填单个字体名、按优先级排列的字体名数组，或包含通用族（`serif` / `sans-serif` / `monospace` 等）的完整 CSS `font-family` 栈 |
+
+字体栈优先级与兜底规则（从高到低）：
+
+1. `font` 中配置的字体族按填写顺序排在最前；字体名会统一规范化为带引号的 CSS 字体族（如 `PingFang SC` → `"PingFang SC"`），重复项自动去重，引号、逗号分隔写法都支持；
+2. 若配置的字体族中没有通用族，主题内置的默认系统字体栈（`-apple-system` → `BlinkMacSystemFont` → `"Segoe UI"` → `Roboto` → `"Helvetica Neue"` → `Arial` → `"PingFang SC"` → `"Hiragino Sans GB"` → `"Microsoft YaHei"` → `"Noto Sans CJK SC"` → `"Noto Sans SC"` → `"Source Han Sans SC"` → `sans-serif`，已配置项不重复）会自动追加在其后，作为配置字体未安装或缺字时的兜底；
+3. 若 `font` 中已显式包含通用族（如 `serif`、`sans-serif`），视为用户自带完整回退，主题不再追加默认栈，按填写的字体栈原样生效；
+4. 未配置 `font`、留空、数组为空，或值全部非法（空字符串、`inherit` 等 CSS 全局关键字、包含 `;` `{}` `<>` 等特殊字符）时，不注入任何变量，直接使用默认系统字体优先栈（即 0.2.6 起的默认行为：系统字体能显示的字优先使用用户当前系统字体，仅缺字时逐字回退黑体托底）；
+5. 站点自定义样式中覆盖 `--va-font-family-base` 仍可生效，作为最终的 CSS 逃生口。
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  // 单个字体名：优先使用该字体，末尾自动追加默认系统字体栈兜底
+  font: 'PingFang SC',
+  // 也可按优先级填写多个字体：
+  // font: ['LXGW WenKai', 'PingFang SC'],
+  // 或直接填写含通用族的完整字体栈（原样生效，不再追加默认栈）：
+  // font: '"Noto Serif SC", "Songti SC", serif',
+})
+```
+
+- 配置在构建时注入（SSG 输出的 CSS 即包含最终字体栈），不加载 Web Font、不执行 JS 字体探测，也不会引起首屏字体闪烁或水合差异。
+- 修改 `font` 后需重新构建站点或重启开发服务器；未配置该字段的站点升级后外观与之前完全一致。
+
 ## 顶栏与导航 `nav` / `header`
 
 | 字段 | 类型 | 默认 | 说明 |
@@ -168,7 +199,7 @@ export default defineThemeConfig({
 
 - 动态头像采用两层结构：`avatar` 使用 `loading="eager"` 与 `fetchpriority="high"` 立即显示首帧；`avatarAnimated` 仅在页面加载完成且浏览器空闲后创建单个低优先级请求，解码完成后淡入叠在首帧之上（约 200ms 透明度过渡）。动画层固定在同一 7rem 圆形盒内，不产生布局跳动；离开再返回首页会复用会话内已就绪状态，不重复请求。需要一张与动画第 1 帧一致的静态海报，以及一份 Animated WebP 动画文件（建议带内容哈希文件名并配置长期缓存）。
 - 语录重访刷新（`quote.refresh`）：默认关闭，关闭时每次挂载首页都会请求语录并随机选择一条（原有行为）；设为 `true` 或 `{ enable: true }` 后，首次进入仍随机选择，之后每次返回/重新进入首页会排除上次显示的句子再随机，尽量保证换一条，并在会话内缓存去重后的语录列表（返回首页不再重复请求 `quotes.json`）。可用 `{ enable: true, onRevisit: false }` 保留缓存但不强制换句。该能力仅在客户端执行，SSR 仍输出 `fallback` 首句，不改变首屏 HTML 与 SEO；不监听页面滚动或浏览器标签页切换，若需要“滚动离开视口后刷新”得另行开启离屏监听。语录固定单行省略展示，长句不会在切换时引起移动端换行和页面高度跳动。
-- 字体（0.2.6 起）：默认不强制某款字体，全站标题与正文共用 `--va-font-family-base`，优先用户设备当前系统字体（`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial`；国产 Android ROM 中 `Roboto` / `Arial` 会映射到用户当前系统主题字体），仅当系统字体缺少对应字形时由浏览器按字符回退到黑体类托底（`PingFang SC`、`Hiragino Sans GB`、`Microsoft YaHei`、`Noto Sans CJK SC`、`Noto Sans SC`、`Source Han Sans SC`，最后 `sans-serif`）；`--va-font-sans` 指向同一栈。检测由浏览器按字符自动完成，不加载 Web Font、不执行 JS 字体探测；如需强制统一字体，在站点样式中覆盖 `--va-font-family-base` 即可。
+- 字体：默认不强制某款字体，全站标题与正文共用 `--va-font-family-base`，优先用户设备当前系统字体（`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial`；国产 Android ROM 中 `Roboto` / `Arial` 会映射到用户当前系统主题字体），仅当系统字体缺少对应字形时由浏览器按字符回退到黑体类托底（`PingFang SC`、`Hiragino Sans GB`、`Microsoft YaHei`、`Noto Sans CJK SC`、`Noto Sans SC`、`Source Han Sans SC`，最后 `sans-serif`）；`--va-font-sans` 指向同一栈。检测由浏览器按字符自动完成，不加载 Web Font、不执行 JS 字体探测。需要强制统一字体时，在 `theme.config.ts` 设置 `font`（见[全站字体](#全站字体-font)）即可；站点样式中覆盖 `--va-font-family-base` 仍可作为最终逃生口。
 - `about.moreLink`、`posts.moreLink` 为站内路由时使用 `RouterLink`，为外部链接（`https://…`）时自动渲染为普通 `<a>` 新标签页打开。
 - `about.title`、`about.moreText`、`projects.title`、`posts.title`、`posts.moreText` 未配置时使用主题语言包内置文案。
 

@@ -27,6 +27,23 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 
 在 `theme.config.ts` 中设置 `colors.primary`（如 `#0078E7`、`hsl(209 100% 45%)`）。暗色模式主色缺省会自动由亮色主色推导（保留色相/饱和度、明度不低于 62%），也可以显式设置 `colors.darkPrimary`；主色上的前景色用 `colors.primaryForeground` / `colors.darkPrimaryForeground` 调整。`primary` 支持 `#hex`、`rgb()`、`hsl()`；主题会在 `.pure-app` 上同步重声明 `--va-c-*`、`--pure-c-*` 等派生变量，正文链接、目录、按钮与高亮都会跟随主色，无法解析时回退默认色，详见[主题配置](/pure/guide/configuration)。
 
+### 如何强制统一全站字体？
+
+在站点根目录 `theme.config.ts` 设置 `font` 即可（0.2.7 起），无需再手写 CSS 覆盖：
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  font: 'PingFang SC',
+  // font: ['LXGW WenKai', 'PingFang SC'],
+  // font: '"Noto Serif SC", "Songti SC", serif',
+})
+```
+
+- 未设置 `font`（或留空）时保持默认「系统字体优先」栈，仍遵循用户设备当前系统字体（如手机楷体）。
+- 设置后全站统一用于标题、正文与界面文字；若配置中未写通用族（`serif` / `sans-serif` 等），主题内置系统字体栈会追加在其后作为缺字/未安装兜底；显式写入通用族则按填写的字体栈原样生效。
+- 代码块、行内代码与日期等仍使用原有等宽字体，不受 `font` 影响；修改后需重新构建站点或重启开发服务器。完整优先级规则见[主题配置 · 全站字体](/pure/guide/configuration#全站字体-font)。
+
 ### 导航里的外链怎么在新标签页打开？
 
 主题会自动识别外链（`https://…`、`//…`、`mailto:`、`tel:`）并默认使用 `_blank` 与 `rel="noopener noreferrer"`；站内路由使用 `RouterLink`。如需显式控制外链打开方式，可在外链导航项上写 `target: '_self'` 或 `target: '_blank'`（`target` 对站内路由不生效）。
@@ -81,7 +98,8 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 - 标签页不再重复解码 URL 参数，含空格、`#`、`?`、`%` 等字符的标签可正常匹配；SSG 标签路由统一编码；含 `/`、`\`、`.`、`..` 的标签不生成静态页；
 - 0.2.2 起首页首个项目图与文章列表首张封面使用 `loading="eager"` 与 `fetchpriority="high"`，其余图片保持 `loading="lazy"`，用于改善首屏 LCP。
 - 0.2.4 新增可选 `home.quote.refresh`：默认关闭时保持原有每次挂载随机语录的行为；开启后返回/重新进入首页会排除上次句子优先换一条，并会话内缓存去重后的语录列表避免重复请求。SSR 仍输出兜底首句，语录单行省略以避免切换时布局跳动。
-- 0.2.6 调整字体策略为“系统字体优先”：默认不强制黑体，`--va-font-family-base` 先列系统字体别名（`-apple-system`、`BlinkMacSystemFont`、`Segoe UI`、`Roboto`、`Helvetica Neue`、`Arial`），再列中文黑体托底；系统字体（如手机楷体）能显示的字优先使用系统字体，仅缺字时由浏览器按字符回退黑体。不引入 Web Font 或 JS 探测；需要强制字体时覆盖 `--va-font-family-base`。
+- 0.2.6 调整字体策略为“系统字体优先”：默认不强制黑体，`--va-font-family-base` 先列系统字体别名（`-apple-system`、`BlinkMacSystemFont`、`Segoe UI`、`Roboto`、`Helvetica Neue`、`Arial`），再列中文黑体托底；系统字体（如手机楷体）能显示的字优先使用系统字体，仅缺字时由浏览器按字符回退黑体。不引入 Web Font 或 JS 探测；0.2.7 起需要强制字体时在 `theme.config.ts` 设置 `font`（仍可覆盖 `--va-font-family-base`）。
+- 0.2.7 新增全站字体配置项 `font`（`theme.config.ts`）：填写字体名、字体名数组或完整 CSS 栈即可全局统一主题字体，构建时注入 `--va-font-family-base` / `--va-font-sans`；未配置、留空或无效时回退 0.2.6 的系统字体优先栈；配置字体未含通用族时默认系统字体栈自动追加为兜底，显式包含通用族（`serif` / `sans-serif` 等）则按填写字体栈原样生效；代码块等宽字体不受影响。
 - 0.2.5 统一全站字体栈：标题与正文均使用 `--va-font-family-base`（中文字体前置于 Roboto 等拉丁字体），并让 `--va-font-sans` 指向同一栈，修复手机端文章页与关于页标题显示楷体、正文黑体的不一致；`PurePostTitle`、页面标题与 Markdown 标题显式声明该字体，避免被移动浏览器默认标题字体覆盖。
 - 0.2.3 新增可选 `home.avatarAnimated`：`home.avatar` 作为首帧海报随 HTML 立即显示，动态图在页面 `load` 后的浏览器空闲时段低优先级加载，解码完成后淡入并循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络不请求动画，加载失败保持静态首帧且单次会话不重试；未配置 `avatarAnimated` 时行为与 0.2.2 完全一致。
 
