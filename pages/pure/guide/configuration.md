@@ -173,6 +173,34 @@ export default defineThemeConfig({
   - 站点未配置语言时 Valaxy 默认 `lang: 'en'`，此时未设置语言的文章会作为 `English` 展示。
   - 该兜底只影响主题展示语言标识，不改变 `lang` / `languages`、界面文案语言、搜索、Feed 与 LLMS 输出。
 
+### 评论时间格式 `comments.walineDateFormat`
+
+Waline 评论超过 8 天后由组件自身输出固定的 `YYYY-MM-DD` 绝对日期（近 8 天为相对时间），不读取主题 `dateFormat`。主题自 0.2.12 起在评论区域（`PureComment`）通过轻量 DOM 监听对 `.wl-time` 做格式重排，并新增配置项：
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `comments.walineDateFormat` | `'theme' \| string \| false` | `'theme'` | Waline 评论绝对日期格式；`'theme'` 跟随 `dateFormat`，字符串按 `yyyy` / `MM` / `dd` 占位符自定义（如 `'yyyy/MM/dd'`），`false` 关闭处理保持 Waline 原生 `YYYY-MM-DD` |
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  dateFormat: 'yyyy年MM月dd日',
+  comments: {
+    // 跟随全站 dateFormat（默认）：2026年10月14日
+    walineDateFormat: 'theme',
+    // 单独指定评论日期格式：
+    // walineDateFormat: 'yyyy/MM/dd',
+    // 关闭评论时间格式化，保持 Waline 原始 2026-10-14：
+    // walineDateFormat: false,
+  },
+})
+```
+
+- 仅处理 Waline 超过 8 天输出的 `YYYY-MM-DD` 绝对日期；近 8 天的相对时间（如「3 天」「5 分钟」）保持 Waline 原生显示，不做近似换算。
+- 日期按 Waline 当前展示的日历日做字符串重排，不按站点时区重新换算，不会产生跨日偏移。
+- 通过 `MutationObserver` 监听评论容器，自动覆盖评论异步加载、分页、回复子评论与时间刷新；组件卸载时自动断开，不增加网络请求，不影响评论提交、回复、点赞、浏览统计等其他功能。
+- 未配置、留空或格式不包含占位符时回退 `'theme'` 规则下的默认日期格式；依赖 Waline 的 `.wl-time` 类名，找不到节点时自动跳过。
+
 ## 顶栏与导航 `nav` / `header`
 
 | 字段 | 类型 | 默认 | 说明 |

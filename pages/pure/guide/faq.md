@@ -116,6 +116,10 @@ firstLineIndent: false
 | 修改文章页返回按钮指向 | `post: { backTo: '/posts' }`；单篇用 frontmatter `back` |
 | 隐藏顶栏搜索入口 | `header: { search: false }`（`'auto'` 跟随 `search.enable`） |
 
+### 为什么 Waline 评论时间不跟随全站日期格式？如何调整？
+
+Waline 组件对超过 8 天的评论固定输出 `YYYY-MM-DD`，8 天内输出相对时间，且不读取主题 `dateFormat`。自 0.2.12 起主题新增 `theme.config.ts` 配置 `comments.walineDateFormat`：默认 `'theme'` 跟随全站 `dateFormat`；可改为 `'yyyy/MM/dd'` 等自定义格式，或设为 `false` 关闭。主题只重排超过 8 天的绝对日期文本，近 8 天相对时间仍由 Waline 控制。详见[主题配置 · 评论时间格式](/pure/guide/configuration)。
+
 ### 文章语言标识为什么有时显示、有时不显示？
 
 自 0.2.11 起，文章页和文章列表的语言标识会根据访问者浏览器语言自动隐藏：当浏览器语言与文章语言一致（按基础语言比较，`中文` / `zh-CN` / `zh-TW` 均视为 `zh`）时不再显示；语言不一致时保持显示。检测在客户端完成，使用 `navigator.languages` 与 `navigator.language`，浏览器语言通常跟随系统语言；无额外网络请求。
@@ -154,6 +158,7 @@ firstLineIndent: false
 - 0.2.9 新增全站日期格式配置 `dateFormat`（`theme.config.ts`）：默认 `yyyy年MM月dd日`，支持 `yyyy/MM/dd`、`yyyy-MM-dd` 等（占位符 `yyyy`/`MM`/`dd`，兼容大写 `YYYY`/`DD`）；覆盖首页/列表、文章页、版权框与 `PureTimeline` 时间线；未配置或格式无效回退默认格式；文章发布日期与更新日期为同一天时只显示发布日期；正文手写日期、相对时间提示、页脚年份与 Waline 评论时间不受影响。
 - 0.2.10 文章页日期文案「更新于」改为「编辑于」；存在独立编辑日期时默认只显示编辑日期，点击日期在编辑日期与发布日期间切换，再次点击切回；无编辑日期或与发布日期同一天时固定显示发布日期，列表、归档与版权框日期不变。
 - 0.2.11 新增文章语言标识智能隐藏与语言兜底：文章未设置 `language` 时回退 `site.config.ts` 的 `lang`（`zh-CN` → 中文等）；文章页与文章列表基于 `navigator.languages` 等客户端语言偏好判断，用户语言与文章语言一致时隐藏语言标识，不一致时显示；不增加请求与阻塞脚本。
+- 0.2.12 新增评论时间格式配置 `comments.walineDateFormat`（默认 `'theme'` 跟随 `dateFormat`，可自定义格式或 `false` 关闭）：在评论区域监听 Waline 渲染结果，将超过 8 天的评论日期重排为主题日期格式，近 8 天相对时间保持不变，不增加请求，不影响评论其他功能。
 - 0.2.5 统一全站字体栈：标题与正文均使用 `--va-font-family-base`（中文字体前置于 Roboto 等拉丁字体），并让 `--va-font-sans` 指向同一栈，修复手机端文章页与关于页标题显示楷体、正文黑体的不一致；`PurePostTitle`、页面标题与 Markdown 标题显式声明该字体，避免被移动浏览器默认标题字体覆盖。
 - 0.2.3 新增可选 `home.avatarAnimated`：`home.avatar` 作为首帧海报随 HTML 立即显示，动态图在页面 `load` 后的浏览器空闲时段低优先级加载，解码完成后淡入并循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络不请求动画，加载失败保持静态首帧且单次会话不重试；未配置 `avatarAnimated` 时行为与 0.2.2 完全一致。
 
