@@ -29,6 +29,8 @@ comment: true
 
 日期建议在 `site.config.ts` 设置 `timezone: 'Asia/Shanghai'`，这样无时区的 `YYYY-MM-DD HH:mm:ss` 会按站点时区解析；Valaxy 1.7.1 起 Feed 与 LLMS 也使用同一站点时区。
 
+主题展示日期时使用 `theme.config.ts` 的 `dateFormat`（默认 `yyyy年MM月dd日`，见[主题配置 · 全站日期格式](/pure/guide/configuration)）。文章页中当 `updated` 与 `date` 为同一天时只显示发布日期，不显示更新日期；过期提示仍以 `updated`（未设置回退 `date`）计算。
+
 ## 封面 `heroImage`
 
 ```yaml

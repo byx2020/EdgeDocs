@@ -1,6 +1,6 @@
 ---
 title: '主题配置'
-description: 'Valaxy Theme Pure 的配置入口与 ThemeConfig 字段：全站字体、主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 动态路由。'
+description: 'Valaxy Theme Pure 的配置入口与 ThemeConfig 字段：全站字体、全站日期格式、主题色、导航、页脚、首页内容、目录、文章行为、界面开关与 SSG 动态路由。'
 ---
 
 ## 配置入口与分工
@@ -10,7 +10,7 @@ description: 'Valaxy Theme Pure 的配置入口与 ThemeConfig 字段：全站�
 | 文件 | 负责内容 | 必需 |
 | --- | --- | --- |
 | `site.config.ts` | 站点身份与通用设置：标题、描述、URL、语言、时区、作者、头像、社交链接、搜索、评论、统计、MediumZoom 等（Valaxy 原生 `defineSiteConfig`） | 推荐 |
-| `theme.config.ts` | Pure 主题专属配置：全站字体、主题色、导航、页脚、首页内容、目录、文章行为、界面开关、SSG 动态路由（`defineThemeConfig` / `ThemeConfig`） | 推荐 |
+| `theme.config.ts` | Pure 主题专属配置：全站字体、全站日期格式、主题色、导航、页脚、首页内容、目录、文章行为、界面开关、SSG 动态路由（`defineThemeConfig` / `ThemeConfig`） | 推荐 |
 | `valaxy.config.ts` | 启用主题 `theme: 'pure'`，以及框架能力：`features`、`markdown`、`addons` 等（Valaxy 原生 `defineValaxyConfig`）；也可以在此写 `themeConfig` | 必需 |
 | `vite.config.ts` | 可选的 Vite 插件或构建参数；主题默认提供 SSG 分页与标签路由，通常无需配置。若在此自定义 `ssgOptions.includedRoutes`，会覆盖主题默认注入 | 可选 |
 
@@ -21,6 +21,8 @@ description: 'Valaxy Theme Pure 的配置入口与 ThemeConfig 字段：全站�
 import { defineThemeConfig } from 'valaxy-theme-pure'
 
 export default defineThemeConfig({
+  // 全站日期格式（默认 yyyy年MM月dd日；占位符：yyyy 年、MM 月、dd 日）
+  // dateFormat: 'yyyy/MM/dd',
   colors: { primary: '#9200D1' },
   header: { search: 'auto' },
   nav: [
@@ -121,6 +123,42 @@ export default defineThemeConfig({
 
 - 配置在构建时注入（SSG 输出的 CSS 即包含最终字体栈），不加载 Web Font、不执行 JS 字体探测，也不会引起首屏字体闪烁或水合差异。
 - 修改 `font` 后需重新构建站点或重启开发服务器；未配置该字段的站点升级后外观与之前完全一致。
+
+## 全站日期格式 `dateFormat`
+
+主题所有由文章元数据生成的日期（首页/列表日期、文章页发布于/更新于、版权框发布日期、`PureTimeline` 时间线日期）统一读取 `theme.config.ts` 顶层的 `dateFormat`（0.2.9 起）：
+
+| 字段 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `dateFormat` | `string` | `yyyy年MM月dd日` | 全站日期展示格式；支持 `yyyy`（四位年）、`MM`（两位月）、`dd`（两位日）占位符，其余字符原样保留 |
+
+支持的占位符（区分大小写，同时兼容常见的 `YYYY` / `DD` 大写写法）：
+
+| 占位符 | 含义 | 示例 |
+| --- | --- | --- |
+| `yyyy` / `YYYY` | 四位年份 | `2026` |
+| `MM` | 两位月份（补零） | `05` |
+| `dd` / `DD` | 两位日期（补零） | `03` |
+
+常用格式：
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  // 默认：2026年05月31日
+  // dateFormat: 'yyyy年MM月dd日',
+  // 2026/05/31
+  dateFormat: 'yyyy/MM/dd',
+  // 或 2026-05-31
+  // dateFormat: 'yyyy-MM-dd',
+})
+```
+
+- 日期先按 `site.config.ts` 的 `timezone`（未配置回退 `Asia/Shanghai`）解析为日历日，再套用 `dateFormat`；归档页按真实年份分组，不受日期格式影响。
+- **同一天隐藏更新日期**：文章页的 `updated` 与 `date` 格式化后为同一天（同一日历日）时，只显示「发布于」，不再显示「更新于」；更新日期不同仍正常显示。
+- 未配置、留空、非字符串或格式不包含任何占位符时自动回退默认 `yyyy年MM月dd日`，不会输出异常日期。
+- 覆盖范围：首页/文章列表、`/posts`、`/archives`、标签页、文章页头部、版权框与 `PureTimeline`；不改变正文手写日期、文章过期提示的相对时间（如「7 个月前」）、页脚年份、Waline 评论时间与 Feed/LLMS 日期。
+- 配置只影响展示字符串，不增加网络请求或运行时依赖；修改后需重新构建站点或重启开发服务器。
 
 ## 顶栏与导航 `nav` / `header`
 
@@ -432,7 +470,7 @@ export default defineThemeConfig({
 
 以下配置位于 `site.config.ts` 或 `valaxy.config.ts` 顶层，但会直接影响主题渲染：
 
-- **时区**：`site.config.ts` 的 `timezone`（如 `Asia/Shanghai`）用于文章日期展示与 Valaxy 1.7.1 的 Feed / LLMS 日期解析；主题日期展示未配置时回退 `Asia/Shanghai`。
+- **时区**：`site.config.ts` 的 `timezone`（如 `Asia/Shanghai`）用于文章日期展示与 Valaxy 1.7.1 的 Feed / LLMS 日期解析；主题日期展示未配置时回退 `Asia/Shanghai`。日期展示格式由 `themeConfig.dateFormat` 控制（默认 `yyyy年MM月dd日`）。
 - **搜索**：`site.config.ts` 的 `search.provider: 'fuse'` 与 `fuse` 选项，见[搜索（Fuse）](/pure/guide/search)；顶栏搜索入口由 `theme.config.ts` 的 `header.search` 控制。
 - **评论**：`site.config.ts` 的 `comment.enable`、`comment.lazy` 与 `valaxy.config.ts` 的 `addons: [addonWaline(...)]`，见[评论（Waline）](/pure/guide/comments)。
 - **SEO 分享图**：`site.config.ts` 的 `seo.ogImage` 与 `valaxy.config.ts` 的 `features.extractFirstImage`，见[SEO 与分享](/pure/guide/seo)。

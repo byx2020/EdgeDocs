@@ -27,6 +27,24 @@ description: 'Valaxy Theme Pure 的兼容性说明、已知限制与常见问题
 
 在 `theme.config.ts` 中设置 `colors.primary`（如 `#0078E7`、`hsl(209 100% 45%)`）。暗色模式主色缺省会自动由亮色主色推导（保留色相/饱和度、明度不低于 62%），也可以显式设置 `colors.darkPrimary`；主色上的前景色用 `colors.primaryForeground` / `colors.darkPrimaryForeground` 调整。`primary` 支持 `#hex`、`rgb()`、`hsl()`；主题会在 `.pure-app` 上同步重声明 `--va-c-*`、`--pure-c-*` 等派生变量，正文链接、目录、按钮与高亮都会跟随主色，无法解析时回退默认色，详见[主题配置](/pure/guide/configuration)。
 
+### 如何修改全站日期格式？同一天更新为什么只显示一个日期？
+
+在站点根目录 `theme.config.ts` 设置顶层 `dateFormat`（0.2.9 起；默认 `yyyy年MM月dd日`）：
+
+```ts
+// theme.config.ts
+export default defineThemeConfig({
+  dateFormat: 'yyyy/MM/dd', // 2026/05/31
+  // dateFormat: 'yyyy-MM-dd',   // 2026-05-31
+  // dateFormat: 'yyyy年MM月dd日', // 默认
+})
+```
+
+- 支持 `yyyy`（年）、`MM`（月）、`dd`（日）占位符，也兼容常见大写写法 `YYYY` / `DD`；其余字符原样保留。
+- 未配置、留空或格式中不含任何占位符时自动回退 `yyyy年MM月dd日`。
+- 作用于首页/列表、文章页发布与更新日期、版权框日期和 `PureTimeline`；不改变正文手写日期、文章过期提示的相对时间（如「7 个月前」）、页脚年份、Waline 评论时间及 Feed/LLMS。
+- 文章页的发布日期 `date` 与更新日期 `updated` 为同一天时只显示「发布于」，不再重复显示「更新于」；不同日期时仍同时显示两者。修改配置后需重新构建站点或重启开发服务器。
+
 ### 如何强制统一全站字体？
 
 在站点根目录 `theme.config.ts` 设置 `font` 即可（0.2.7 起），无需再手写 CSS 覆盖：
@@ -127,6 +145,7 @@ firstLineIndent: false
 - 0.2.6 调整字体策略为“系统字体优先”：默认不强制黑体，`--va-font-family-base` 先列系统字体别名（`-apple-system`、`BlinkMacSystemFont`、`Segoe UI`、`Roboto`、`Helvetica Neue`、`Arial`），再列中文黑体托底；系统字体（如手机楷体）能显示的字优先使用系统字体，仅缺字时由浏览器按字符回退黑体。不引入 Web Font 或 JS 探测；0.2.7 起需要强制字体时在 `theme.config.ts` 设置 `font`（仍可覆盖 `--va-font-family-base`）。
 - 0.2.7 新增全站字体配置项 `font`（`theme.config.ts`）：填写字体名、字体名数组或完整 CSS 栈即可全局统一主题字体，构建时注入 `--va-font-family-base` / `--va-font-sans`；未配置、留空或无效时回退 0.2.6 的系统字体优先栈；配置字体未含通用族时默认系统字体栈自动追加为兜底，显式包含通用族（`serif` / `sans-serif` 等）则按填写字体栈原样生效；代码块等宽字体不受影响。
 - 0.2.8 新增文章首行缩进：全站由 `theme.config.ts` 的 `post.firstLineIndent` 控制（默认 `false`），单篇用 frontmatter `firstLineIndent` 覆盖且优先级更高；开启后正文顶层段落与引用块段落统一缩进 `2em`，并移除段首原有的空格/制表符/不换行空格/零宽空格，列表项、提示容器、脚注与表格保持原样；单篇关闭时不做任何处理，也不清理空格。
+- 0.2.9 新增全站日期格式配置 `dateFormat`（`theme.config.ts`）：默认 `yyyy年MM月dd日`，支持 `yyyy/MM/dd`、`yyyy-MM-dd` 等（占位符 `yyyy`/`MM`/`dd`，兼容大写 `YYYY`/`DD`）；覆盖首页/列表、文章页、版权框与 `PureTimeline` 时间线；未配置或格式无效回退默认格式；文章发布日期与更新日期为同一天时只显示发布日期；正文手写日期、相对时间提示、页脚年份与 Waline 评论时间不受影响。
 - 0.2.5 统一全站字体栈：标题与正文均使用 `--va-font-family-base`（中文字体前置于 Roboto 等拉丁字体），并让 `--va-font-sans` 指向同一栈，修复手机端文章页与关于页标题显示楷体、正文黑体的不一致；`PurePostTitle`、页面标题与 Markdown 标题显式声明该字体，避免被移动浏览器默认标题字体覆盖。
 - 0.2.3 新增可选 `home.avatarAnimated`：`home.avatar` 作为首帧海报随 HTML 立即显示，动态图在页面 `load` 后的浏览器空闲时段低优先级加载，解码完成后淡入并循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络不请求动画，加载失败保持静态首帧且单次会话不重试；未配置 `avatarAnimated` 时行为与 0.2.2 完全一致。
 

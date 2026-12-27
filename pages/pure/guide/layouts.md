@@ -82,6 +82,7 @@ const timeline = [
 ```
 
 - 布局：桌面端每行左侧为 82px 最小宽度的等宽右对齐日期列，右侧为内容；`< 640px` 时日期变为浅色胶囊并叠在内容上方。
+- 日期格式：`event.date` 会按 `themeConfig.dateFormat` 统一格式化（默认 `yyyy年MM月dd日`），仍建议按 `YYYY-MM-DD` 或完整时间字符串传入，方便解析与排序。
 - 节点与连线：每个节点为 2px 描边的圆形，鼠标悬停时放大到 1.25 倍；除最后一项外由 4px 竖线连接下一节点。
 - 配色：圆形描边与正文使用 `--pure-muted-foreground`，连线使用 `--pure-border`，内容链接为 `--pure-foreground` 并在悬停时变为 `--pure-primary`，移动端日期胶囊底色为 `--pure-primary-foreground`，亮/暗色自动切换。
 
