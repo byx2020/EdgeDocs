@@ -10,7 +10,7 @@ description: 'Valaxy Theme Pure 提供的页面路由、布局结构、自定义
 | 路由 / 布局 | 源文件 | 说明 |
 | --- | --- | --- |
 | `/` | `pages/index.vue`（`home` 布局） | 首页：头像、作者、品牌色社交图标栏、随机语录、关于、主要项目卡片、最近文章（数量由 `themeConfig.home.posts.limit` 控制，默认 9；按 `hideOnPageTypes: home` 与原生 `hide: 'index'` 过滤） |
-| `/posts`、`/posts/2` … | `pages/posts/index.vue`、`pages/posts/[page].vue` | 文章列表与分页；侧栏按文章数展示标签。分页数量由 `siteConfig.pageSize` 决定，`/posts/2` … `/posts/N` 由主题自动注入 SSG 路由 |
+| `/posts`、`/posts/2` … | `pages/posts/index.vue`、`pages/posts/[page].vue` | 文章列表与分页；侧栏按文章数展示标签。列表卡片标题为 18px 半粗体，桌面端（`>= 768px`）带封面的卡片将标题、摘要、元信息与标签限制在卡片左侧 60%，右侧留给封面与箭头；分页数量由 `siteConfig.pageSize` 决定，`/posts/2` … `/posts/N` 由主题自动注入 SSG 路由 |
 | `/archives` | `pages/archives/index.vue` | 按年份分组的归档，按 `updated` 优先分组、组内倒序 |
 | `/tags`、`/tags/:tag` | `pages/tags/index.vue`、`pages/tags/[tag].vue` | 标签云与标签文章列表；`/tags/<tag>` 路由由主题自动注入 SSG |
 | `/search` | `pages/search/index.vue` | 基于 Valaxy `useFuseSearch` 的全文搜索 |
