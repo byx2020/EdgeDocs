@@ -10,9 +10,9 @@ description: 'Valaxy Theme Pure 提供的页面路由、布局结构、自定义
 | 路由 / 布局 | 源文件 | 说明 |
 | --- | --- | --- |
 | `/` | `pages/index.vue`（`home` 布局） | 首页：头像、作者、品牌色社交图标栏、随机语录、关于、主要项目卡片、最近文章（数量由 `themeConfig.home.posts.limit` 控制，默认 9；按 `hideOnPageTypes: home` 与原生 `hide: 'index'` 过滤） |
-| `/posts`、`/posts/2` … | `pages/posts/index.vue`、`pages/posts/[page].vue` | 文章列表与分页；侧栏按文章数展示标签。桌面端（`>= 768px`）带封面的卡片将摘要、元信息与标签限制在卡片左侧 60%，右侧留给封面与箭头；标题不限制宽度并保持整行，避免提前折行；分页数量由 `siteConfig.pageSize` 决定，`/posts/2` … `/posts/N` 由主题自动注入 SSG 路由 |
-| `/archives` | `pages/archives/index.vue` | 按年份分组的归档，按 `updated` 优先分组、组内倒序 |
-| `/tags`、`/tags/:tag` | `pages/tags/index.vue`、`pages/tags/[tag].vue` | 标签云与标签文章列表；`/tags/<tag>` 路由由主题自动注入 SSG |
+| `/posts`、`/posts/2` … | `pages/posts/index.vue`、`pages/posts/[page].vue` | 文章列表与分页；侧栏按文章数展示标签。列表标题为 18px 半粗体；桌面端（`>= 768px`）带封面的卡片将标题、摘要、元信息与标签统一限制在卡片左侧 60%，右侧留给封面与箭头，标题按正常规则自然换行（不使用 `text-wrap: balance`）；首页、归档等精简卡片不受影响；分页数量由 `siteConfig.pageSize` 决定，`/posts/2` … `/posts/N` 由主题自动注入 SSG 路由 |
+| `/archives` | `pages/archives/index.vue` | 按年份分组的归档，按 `updated` 优先分组、组内倒序；卡片保持 16px 常规字重与整行标题 |
+| `/tags`、`/tags/:tag` | `pages/tags/index.vue`、`pages/tags/[tag].vue` | 标签云与标签文章列表；标签文章列表复用与 `/posts` 相同的详细卡片与标题样式；`/tags/<tag>` 路由由主题自动注入 SSG |
 | `/search` | `pages/search/index.vue` | 基于 Valaxy `useFuseSearch` 的全文搜索 |
 | 404 | `pages/404.md` + `layouts/404.vue` | 404 页面与布局 |
 | 文章页 | `layouts/post.vue` + `components/ValaxyMain.vue` | 封面（`heroImage`）、元信息、标题、摘要、文章过期提示（`PureMdTimeWarning`，按 `updated` / `date` 与可配置的 `time_warning` 阈值显示）、右侧目录（`PureTOC`，对齐上游的章节进度条与圆角高亮）、移动端目录抽屉、正文、版权框、上下篇与评论；返回按钮指向 `themeConfig.post.backTo`（默认 `/posts`），目录受 `themeConfig.toc.enable` 控制（默认开启） |
