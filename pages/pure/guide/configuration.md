@@ -24,7 +24,7 @@ export default defineThemeConfig({
   // 全站日期格式（默认 yyyy年MM月dd日；占位符：yyyy 年、MM 月、dd 日）
   // dateFormat: 'yyyy/MM/dd',
   colors: { primary: '#9200D1' },
-  header: { search: 'auto', backgroundOpacity: 0.5 },
+  header: { search: 'auto', backgroundOpacity: 0.5, backgroundBlur: 6 },
   nav: [
     { text: '文章', link: '/posts', icon: 'i-ri-article-line' },
     { text: '友链', link: '/links' },
@@ -212,16 +212,17 @@ export default defineThemeConfig({
 | `nav[].target` | `'_self' \| '_blank'` | 外链默认 `_blank` | 外链打开方式；仅对外链生效，站内路由始终使用 `RouterLink` |
 | `header.search` | `boolean \| 'auto'` | `'auto'` | 顶栏搜索入口：`'auto'` 跟随 `site.config.ts` 的 `search.enable`，也可强制显示或隐藏 |
 | `header.backgroundOpacity` | `number` | `0.5` | 吸顶导航栏与移动端展开菜单共用的半透明背景不透明度（0–1）；未配置或超出范围时回退 `0.5` |
+| `header.backgroundBlur` | `number` | `6` | 吸顶导航栏与移动端展开菜单共用的背景模糊半径（px，0–20）；`0` 仅关闭模糊并输出 `none`，不改动 `backgroundOpacity`；未配置或超出范围时回退 `6` |
 
 - 站内 `link` 使用 `RouterLink` 无刷新跳转；外部链接渲染为 `<a>`，默认新标签页打开并附带 `rel="noopener noreferrer"`；需要当前页打开时设置 `target: '_self'`。
 - `header.search` 默认为 `'auto'`，在站点未启用 `search.enable` 时隐藏顶栏搜索入口；从 0.2.0 之前版本升级、仍希望始终显示搜索图标的站点可设为 `true`。
 - 顶栏搜索入口的本地化文案与无障碍标签来自主题语言包（`pure.header.*`），可在站点 `locales/` 中覆盖，见[国际化与本地化](/pure/guide/i18n)。
-- 0.3.6 起搜索入口位于工具栏并采用与明暗模式按钮一致的细线边框：桌面端顺序为导航链接、明暗模式、搜索；移动端顶栏为明暗模式、搜索、更多（0.3.8 起三个按钮间距统一为 `6px`），展开的菜单仅保留导航链接，并使用半透明磨砂背景。0.3.9 起吸顶导航栏与展开菜单的 `50%` 固定值改为由 `header.backgroundOpacity` 统一控制（0.3.10 起默认 `0.5`，0.3.9 默认 `0.6`），两者均应用 `blur(12px)` 模糊，修复嵌套 `backdrop-filter` 导致菜单模糊失效的问题，亮/暗模式同步适配。
+- 0.3.6 起搜索入口位于工具栏并采用与明暗模式按钮一致的细线边框：桌面端顺序为导航链接、明暗模式、搜索；移动端顶栏为明暗模式、搜索、更多（0.3.8 起三个按钮间距统一为 `6px`），展开的菜单仅保留导航链接，并使用半透明磨砂背景。0.3.9 起吸顶导航栏与展开菜单的 `50%` 固定值改为由 `header.backgroundOpacity` 统一控制（0.3.10 起默认 `0.5`，0.3.9 默认 `0.6`），修复嵌套 `backdrop-filter` 导致菜单模糊失效的问题，亮/暗模式同步适配。0.4.0 起两者的模糊半径由 `header.backgroundBlur` 统一控制（默认 `6px`，范围 0–20；`0` 输出 `none` 仅关闭模糊，不改变背景不透明度；非法值回退 `6`），并为不支持 `backdrop-filter` 的浏览器提供不透明背景兜底。
 
 ```ts
 // theme.config.ts
 export default defineThemeConfig({
-  header: { search: 'auto', backgroundOpacity: 0.5 },
+  header: { search: 'auto', backgroundOpacity: 0.5, backgroundBlur: 6 },
   nav: [
     { text: '文章', link: '/posts', icon: 'i-ri-article-line' },
     { text: '归档', link: '/archives', icon: 'i-ri-archive-line' },
