@@ -171,7 +171,7 @@ Waline 组件对超过 8 天的评论固定输出 `YYYY-MM-DD`，8 天内输出�
 - 0.3.9 修复吸顶导航栏与移动端展开菜单半透明观感不一致：将导航栏的背景色与 `backdrop-filter` 移至 `.pure-header::before` 伪元素，避免父级 `backdrop-filter` 形成 Backdrop Root 导致子菜单的模糊不生效；新增 `theme.config.ts` 的 `header.backgroundOpacity`（0–1，默认 `0.6`，未配置或越界回退 `0.6`）同时控制两者背景不透明度；暗色模式下两者统一使用 `--pure-muted` 底色，亮/暗模式均应用 `blur(12px)`。
 - 0.3.10 将 `theme.config.ts` 的 `header.backgroundOpacity` 默认值与回退值正式调整为 `0.5`（显式配置不受影响，效果与 0.3.8 的 50% 一致）；项目许可统一为 Apache License 2.0 单一许可：`LICENSE` 为 Apache-2.0 原文，`NOTICE` 保留上游 astro-theme-pure 归属、来源与修改声明，`THIRD-PARTY-NOTICES.md` 单独保留 Valaxy 主题模板的 MIT 声明（仅第三方归属，不代表双许可），npm 包随附上述文件；0.3.9 及更早版本的 npm 元数据仍为 MIT。
 - 0.4.0 新增 `theme.config.ts` 的 `header.backgroundBlur`：统一控制吸顶导航栏与移动端展开菜单的背景模糊半径（`0–20` px，未配置或非法值回退 `6`）；默认值由固定 `12px` 调整为 `6`；设为 `0` 时仅关闭模糊并输出 `none`，不改动 `backgroundOpacity`，可读性由用户自行调高不透明度控制；为不支持 `backdrop-filter` 的浏览器增加不透明背景兜底；不新增请求、脚本或布局变化。
-- 0.5.0 新增内容组件 `PureLinkCard`：用于友链/链接卡片，使用同一头像作为左侧渐隐背景（低透明度 + 渐变遮罩），悬停或键盘聚焦时卡片底色切换为 `muted`、头像叠加半透明遮罩并滑入箭头；支持 `name`、`intro`、`link`、`avatar`、`target`（默认 `_blank`，自动附带 `noopener noreferrer`）；纯 HTML/CSS 与内联 SVG，无新增依赖、脚本或图片地址，不改变主题布局与配置。
+- 0.4.1 新增内容组件 `PureLinkCard`：用于友链/链接卡片，使用同一头像作为左侧渐隐背景（低透明度 + 渐变遮罩），悬停或键盘聚焦时卡片底色切换为 `muted`、头像叠加半透明遮罩并滑入箭头；支持 `name`、`intro`、`link`、`avatar`、`target`（默认 `_blank`，自动附带 `noopener noreferrer`）；纯 HTML/CSS 与内联 SVG，无新增依赖、脚本或图片地址，不改变主题布局与配置。
 - 0.2.5 统一全站字体栈：标题与正文均使用 `--va-font-family-base`（中文字体前置于 Roboto 等拉丁字体），并让 `--va-font-sans` 指向同一栈，修复手机端文章页与关于页标题显示楷体、正文黑体的不一致；`PurePostTitle`、页面标题与 Markdown 标题显式声明该字体，避免被移动浏览器默认标题字体覆盖。
 - 0.2.3 新增可选 `home.avatarAnimated`：`home.avatar` 作为首帧海报随 HTML 立即显示，动态图在页面 `load` 后的浏览器空闲时段低优先级加载，解码完成后淡入并循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络不请求动画，加载失败保持静态首帧且单次会话不重试；未配置 `avatarAnimated` 时行为与 0.2.2 完全一致。
 
