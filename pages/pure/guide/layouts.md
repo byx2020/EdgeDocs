@@ -166,11 +166,25 @@ const cardList = [
 | `PureAside` | 侧边提示框 | `type`（`note` / `tip` / `caution` / `danger`）、`title`；默认插槽 |
 | `PureSteps` | 带编号圆点与竖向连线的步骤列表 | 默认插槽内放一个 Markdown 有序列表 |
 | `PureCardList` | 数据驱动卡片列表，支持嵌套子项与折叠模式 | `title`、`list`（`{ title, link?, children? }[]`）、`collapse` |
+| `PureLinkCard` | 友链卡片，带头像虚化背景与悬停遮罩箭头 | `name`、`intro`、`link`、`avatar`、`target`（默认 `_blank`） |
 | `PureButton` | 按钮 / 链接，带箭头动画 | `title`、`href`、`variant`（`button` / `pill` / `back` / `ahead`）、`as`；默认插槽、`#before`、`#after` |
 | `PureSpoiler` | 悬停显示的剧透文本 | `as`；默认插槽 |
 | `PureLabel` | 居中对齐的图标 / 文字标签 | `title`、`href`、`as`；`#icon`、默认插槽 |
 | `PureFormattedDate` | 格式化日期（`<time>`） | `date`、`dateTimeOptions`、`locale`；未传 `locale` 时使用站点语言 |
 | `PureQRCode` | 客户端生成二维码图片 | `content`（缺省当前页面链接）、`width`（默认 `176`）、`margin`（默认 `1`）；`class` 等属性透传到根元素 |
+
+友链卡片可在自定义页面中循环渲染，头像同时用作左侧渐隐背景，悬停时显示遮罩与箭头动画：
+
+```vue
+<PureLinkCard
+  v-for="friend in friends"
+  :key="friend.link"
+  :name="friend.name"
+  :intro="friend.intro"
+  :link="friend.link"
+  :avatar="friend.avatar"
+/>
+```
 
 写法要点：
 
