@@ -274,6 +274,7 @@ export default defineThemeConfig({
 | --- | --- |
 | `avatar` | 首页头像（`public` 路径），缺省回退 `siteConfig.author.avatar`；配置 `avatarAnimated` 时作为首帧海报与失败兜底 |
 | `avatarAnimated` | 可选动态头像地址（建议 Animated WebP 并用内容哈希命名）。`avatar` 随 HTML 立即显示，动态图在 `load` 后空闲时段低优先级加载，解码完成后淡入循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络或加载失败时只保留静态首帧，不阻塞首屏、不自动重试 |
+| `avatarAnimatedSmall` | 可选低像素密度动态头像小图地址（建议 180×180 Animated WebP 并用内容哈希命名）。配置后 `devicePixelRatio ≤ 1.5` 的设备优先加载该文件以减少流量，高像素密度屏幕仍加载 `avatarAnimated`；未配置时始终使用 `avatarAnimated`，其余加载时机与降级行为同上 |
 | `author` | 首页展示的作者名，缺省回退 `siteConfig.author.name` 或站点标题 |
 | `socials` | 品牌色社交图标栏；**未配置时回退** `siteConfig.social`，显式设为 `[]` 则不显示（如需 `custom:*` 自绘图标、`darkColor`、`scale` 归一或 `flip` 镜像翻转动效，请在此显式配置） |
 | `quote` | 随机语录：`{ enable, server, fallback, refresh }`；`server` 默认 `/quotes.json`，`fallback` 为字符串数组；`refresh` 为重访刷新开关（见下方说明），默认关闭 |
@@ -283,7 +284,7 @@ export default defineThemeConfig({
 | `posts` | 首页文章列表：`{ title, limit, moreText, moreLink }`，缺省标题为「文章列表」，`limit` 默认 `9`；仍会跳过 `hide: 'index'`、`hide: true` 与 `hideOnPageTypes: home` 的文章 |
 | `sites` | 首页子站卡片区（位于文章列表之后）：`{ title, items }`，缺省标题为「子站列表」；每项为 `{ title, description, link, background?, links? }`，`links` 为 `{ type, href }[]`，`type` 支持 `github` / `site` / `doc` / `release`（未知类型回退 `site`）；未配置或 `items` 为空时不渲染 |
 
-- 动态头像采用两层结构：`avatar` 使用 `loading="eager"` 与 `fetchpriority="high"` 立即显示首帧；`avatarAnimated` 仅在页面加载完成且浏览器空闲后创建单个低优先级请求，解码完成后淡入叠在首帧之上（约 200ms 透明度过渡）。动画层固定在同一 7rem 圆形盒内，不产生布局跳动；离开再返回首页会复用会话内已就绪状态，不重复请求。需要一张与动画第 1 帧一致的静态海报，以及一份 Animated WebP 动画文件（建议带内容哈希文件名并配置长期缓存）。
+- 动态头像采用两层结构：`avatar` 使用 `loading="eager"` 与 `fetchpriority="high"` 立即显示首帧；`avatarAnimated` 仅在页面加载完成且浏览器空闲后创建单个低优先级请求，解码完成后淡入叠在首帧之上（约 200ms 透明度过渡）。动画层固定在同一 7rem 圆形盒内，不产生布局跳动；离开再返回首页会复用会话内已就绪状态，不重复请求。需要一张与动画第 1 帧一致的静态海报，以及一份 Animated WebP 动画文件（建议带内容哈希文件名并配置长期缓存）。可再提供一份 180×180 的 `avatarAnimatedSmall`：`devicePixelRatio ≤ 1.5` 的 1x / 1.25x / 1.5x 屏优先加载小图（首页约节省 40% 动画体积），DPR > 1.5 的屏幕仍加载 `avatarAnimated` 原图；组件在挂载时按 DPR 选定一次，SSR 首屏 HTML 不变。
 - 语录重访刷新（`quote.refresh`）：默认关闭，关闭时每次挂载首页都会请求语录并随机选择一条（原有行为）；设为 `true` 或 `{ enable: true }` 后，首次进入仍随机选择，之后每次返回/重新进入首页会排除上次显示的句子再随机，尽量保证换一条，并在会话内缓存去重后的语录列表（返回首页不再重复请求 `quotes.json`）。可用 `{ enable: true, onRevisit: false }` 保留缓存但不强制换句。该能力仅在客户端执行，SSR 仍输出 `fallback` 首句，不改变首屏 HTML 与 SEO；不监听页面滚动或浏览器标签页切换，若需要“滚动离开视口后刷新”得另行开启离屏监听。语录固定单行省略展示，长句不会在切换时引起移动端换行和页面高度跳动。
 - 字体：默认不强制某款字体，全站标题与正文共用 `--va-font-family-base`，优先用户设备当前系统字体（`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial`；国产 Android ROM 中 `Roboto` / `Arial` 会映射到用户当前系统主题字体），仅当系统字体缺少对应字形时由浏览器按字符回退到黑体类托底（`PingFang SC`、`Hiragino Sans GB`、`Microsoft YaHei`、`Noto Sans CJK SC`、`Noto Sans SC`、`Source Han Sans SC`，最后 `sans-serif`）；`--va-font-sans` 指向同一栈。检测由浏览器按字符自动完成，不加载 Web Font、不执行 JS 字体探测。需要强制统一字体时，在 `theme.config.ts` 设置 `font`（见[全站字体](#全站字体-font)）即可；站点样式中覆盖 `--va-font-family-base` 仍可作为最终逃生口。
 - `about.moreLink`、`posts.moreLink` 为站内路由时使用 `RouterLink`，为外部链接（`https://…`）时自动渲染为普通 `<a>` 新标签页打开。
@@ -298,6 +299,8 @@ export default defineThemeConfig({
     avatar: '/images/avatar.webp',
     // 可选：动态头像（Animated WebP，首帧海报由 avatar 提供，动画在页面加载完成后空闲加载）
     avatarAnimated: '/images/avatar-anim.<hash>.webp',
+    // 可选：低像素密度屏幕（devicePixelRatio ≤ 1.5）优先加载的小图，减少流量
+    avatarAnimatedSmall: '/images/avatar-anim-180.<hash>.webp',
     author: '边缘星2020',
     quote: {
       enable: true,
