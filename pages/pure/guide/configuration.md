@@ -278,7 +278,7 @@ export default defineThemeConfig({
 | `socials` | 品牌色社交图标栏；**未配置时回退** `siteConfig.social`，显式设为 `[]` 则不显示（如需 `custom:*` 自绘图标、`darkColor`、`scale` 归一或 `flip` 镜像翻转动效，请在此显式配置） |
 | `quote` | 随机语录：`{ enable, server, fallback, refresh }`；`server` 默认 `/quotes.json`，`fallback` 为字符串数组；`refresh` 为重访刷新开关（见下方说明），默认关闭 |
 | `about` | 关于区块：`{ title, paragraphs, moreText, moreLink }`；`paragraphs` 支持简单 HTML（如 `del`、`br`、链接） |
-| `projects` | 主要项目：`{ title, items }`；每个项目为 `{ title, description, link, image? }` |
+| `projects` | 主要项目：`{ title, items }`；每个项目为 `{ title, description, link, image?, imageSrcset?, imageSizes? }`；`imageSrcset` / `imageSizes` 透传到背景 `<img>` 的原生 `srcset` / `sizes`，可按 DPR 提供 400w/800w 等不同宽度候选 |
 | `sectionTitleWidth` | 首页区块标题列宽度（px，0–320），控制标题文案与右侧内容之间的留白；默认 `80`，桌面端（`≥768px`）生效；未配置或超出范围时回退 `80` |
 | `posts` | 首页文章列表：`{ title, limit, moreText, moreLink }`，缺省标题为「文章列表」，`limit` 默认 `9`；仍会跳过 `hide: 'index'`、`hide: true` 与 `hideOnPageTypes: home` 的文章 |
 | `sites` | 首页子站卡片区（位于文章列表之后）：`{ title, items }`，缺省标题为「子站列表」；每项为 `{ title, description, link, background?, links? }`，`links` 为 `{ type, href }[]`，`type` 支持 `github` / `site` / `doc` / `release`（未知类型回退 `site`）；未配置或 `items` 为空时不渲染 |
