@@ -273,7 +273,7 @@ export default defineThemeConfig({
 | `avatar` | 首页头像（`public` 路径），缺省回退 `siteConfig.author.avatar`；配置 `avatarAnimated` 时作为首帧海报与失败兜底 |
 | `avatarAnimated` | 可选动态头像地址（建议 Animated WebP 并用内容哈希命名）。`avatar` 随 HTML 立即显示，动态图在 `load` 后空闲时段低优先级加载，解码完成后淡入循环播放；`prefers-reduced-motion: reduce`、`saveData`、2G/慢速网络或加载失败时只保留静态首帧，不阻塞首屏、不自动重试 |
 | `author` | 首页展示的作者名，缺省回退 `siteConfig.author.name` 或站点标题 |
-| `socials` | 品牌色社交图标栏；**未配置时回退** `siteConfig.social`，显式设为 `[]` 则不显示（如需 `custom:*` 自绘图标、`darkColor` 或 `scale` 归一，请在此显式配置） |
+| `socials` | 品牌色社交图标栏；**未配置时回退** `siteConfig.social`，显式设为 `[]` 则不显示（如需 `custom:*` 自绘图标、`darkColor`、`scale` 归一或 `flip` 镜像翻转动效，请在此显式配置） |
 | `quote` | 随机语录：`{ enable, server, fallback, refresh }`；`server` 默认 `/quotes.json`，`fallback` 为字符串数组；`refresh` 为重访刷新开关（见下方说明），默认关闭 |
 | `about` | 关于区块：`{ title, paragraphs, moreText, moreLink }`；`paragraphs` 支持简单 HTML（如 `del`、`br`、链接） |
 | `projects` | 主要项目：`{ title, items }`；每个项目为 `{ title, description, link, image? }` |
@@ -358,6 +358,7 @@ interface PureHomeSocial {
   color?: string
   darkColor?: string
   scale?: number
+  flip?: boolean
 }
 ```
 
@@ -365,6 +366,7 @@ interface PureHomeSocial {
 - `color`：图标颜色，通常使用平台品牌色。
 - `darkColor`：暗色模式下的图标颜色；缺省沿用 `color`（如 Steam 图标在暗色背景可改用浅色）。
 - `scale`：视觉缩放系数（默认 `1`），只缩放图标视觉，不改变布局盒尺寸，用于把不同设计密度的图标统一到相同视觉高度。
+- `flip`：设为 `true` 时为该图标启用周期性左右镜像翻转动效（默认关闭；6 秒一个周期，翻转约 0.48 秒、镜像停留约 2 秒后翻回；`prefers-reduced-motion: reduce` 时自动停用）；仅作用于首页社交图标，不影响其他图标、链接与布局。
 
 #### 内置自绘图标
 
