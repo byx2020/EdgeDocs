@@ -239,7 +239,7 @@ export default defineThemeConfig({
 | --- | --- | --- | --- |
 | `footer.since` | `number` | `2020` | 版权起始年份；版权行显示「© 起始年 - 当前年 + 站点 favicon 品牌图标 + `siteConfig.author.name`」 |
 | `footer.powered` | `boolean` | `true` | 是否显示框架与主题署名，文案为「由 Valaxy vX 驱动 \| 主题 - Pure vY」；版本号自动读取当前 Valaxy 与主题版本，链接使用主题强调色 |
-| `footer.social` | `{ name, link, icon }[]` | 未配置 | 页脚社交链接（Iconify 类名）；**未配置时回退** `site.config.ts` 的 `social`，显式设为 `[]` 则不显示 |
+| `footer.social` | `{ name, link, icon }[]` | 未配置 | 页脚社交链接（Iconify 类名或 `custom:*` 自绘图标，与首页社交图标共用）；**未配置时回退** `site.config.ts` 的 `social`，显式设为 `[]` 则不显示 |
 | `footer.beian` | `{ enable, icp, icpLink?, police?, policeLink? }` | `enable: false` | 备案信息；`enable: true` 时显示 ICP 备案号与（可选）公安备案号 |
 
 - 页脚在桌面端宽度足够时版权行与版本署名单行并排，窄屏自动居中换行。
@@ -366,7 +366,7 @@ interface PureHomeSocial {
 - `color`：图标颜色，通常使用平台品牌色。
 - `darkColor`：暗色模式下的图标颜色；缺省沿用 `color`（如 Steam 图标在暗色背景可改用浅色）。
 - `scale`：视觉缩放系数（默认 `1`），只缩放图标视觉，不改变布局盒尺寸，用于把不同设计密度的图标统一到相同视觉高度。
-- `flip`：设为 `true` 时为该图标启用周期性左右镜像翻转动效（默认关闭；6 秒一个周期，翻转约 0.48 秒、镜像停留约 2 秒后翻回；`prefers-reduced-motion: reduce` 时自动停用）；仅作用于首页社交图标，不影响其他图标、链接与布局。
+- `flip`：设为 `true` 时为该图标启用周期性左右镜像翻转动效（默认关闭；8 秒一个周期：翻转 0.8 秒、镜像停留 3.2 秒、翻回 0.8 秒、正常停留 3.2 秒；`prefers-reduced-motion: reduce` 时自动停用）；仅作用于首页社交图标，不影响其他图标、链接与布局。
 
 #### 内置自绘图标
 
