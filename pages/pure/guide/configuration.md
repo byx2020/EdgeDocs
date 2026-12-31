@@ -239,7 +239,7 @@ export default defineThemeConfig({
 | --- | --- | --- | --- |
 | `footer.since` | `number` | `2020` | 版权起始年份；版权行显示「© 起始年 - 当前年 + 站点 favicon 品牌图标 + `siteConfig.author.name`」 |
 | `footer.powered` | `boolean` | `true` | 是否显示框架与主题署名，文案为「由 Valaxy vX 驱动 \| 主题 - Pure vY」；版本号自动读取当前 Valaxy 与主题版本，链接使用主题强调色 |
-| `footer.social` | `{ name, link, icon }[]` | 未配置 | 页脚社交链接（Iconify 类名或 `custom:*` 自绘图标，与首页社交图标共用）；**未配置时回退** `site.config.ts` 的 `social`，显式设为 `[]` 则不显示 |
+| `footer.social` | `{ name, link, icon, scale? }[]` | 未配置 | 页脚社交链接（Iconify 类名或 `custom:*` 自绘图标，与首页社交图标共用）；`scale` 为可选视觉缩放系数（缺省 `1`，只缩放图标视觉、不改变 `1.25rem` 布局盒，用于校准不同图标的视觉高度，如 `custom:qq-group` 可设为 `1.2`）；**未配置时回退** `site.config.ts` 的 `social`，显式设为 `[]` 则不显示 |
 | `footer.beian` | `{ enable, icp, icpLink?, police?, policeLink? }` | `enable: false` | 备案信息；`enable: true` 时显示 ICP 备案号与（可选）公安备案号 |
 
 - 页脚在桌面端宽度足够时版权行与版本署名单行并排，窄屏自动居中换行。
@@ -254,6 +254,8 @@ export default defineThemeConfig({
     social: [
       { name: 'GitHub', link: 'https://github.com/byx2020', icon: 'i-ri-github-line' },
       { name: 'RSS', link: '/atom.xml', icon: 'i-ri-rss-line' },
+      // 可选 scale：校准自绘图标视觉高度（不改变布局盒尺寸，不启用翻转）
+      { name: 'QQ 群', link: 'https://jq.qq.com/', icon: 'custom:qq-group', scale: 1.2 },
     ],
     beian: {
       enable: true,
